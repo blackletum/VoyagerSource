@@ -2,7 +2,7 @@
 Voyager Source aims to combine the best elements of every source engine branch, and all game code, into a single unified build, and to fix many issues with the engine. This project aims to be like Strata Source but open source so anybody can modify the code.
 
 ## Planned games
-Currently, voyager source plans support for multiple games, including
+Currently, Voyager Source plans support for multiple games, including
 - Portal 2
 - Half Life 2 and its episodes 1, 2 and 3 (EP3 as complete as it was before it was cancelled)
 - Team Fortress 2
@@ -39,14 +39,14 @@ A complete list of planned features is available below. Remember that this list 
 * QT Hammer (maybe?)
 
 ## Contributing
-Anyone is welcome to contribute. Simply make a pull request adding a feature, adding new source engine code or fixing a bug. Source mod code will not be added to the main repo as it should only contain games made by Valve Software (like HL2) or games like CSS made by Valve and another developer like Turtle Rock Studios.
+Anyone is welcome to contribute. Simply make a pull request adding a feature, adding new source engine code or fixing a bug. Source mod code will not be added to the main repo as it should only contain games made by Valve Software (like HL2) or games like Counter-Strike Source which was made by Valve as well as by another developer Turtle Rock Studios.
 
 ## Bug reporting
 If you encounter any bugs, report them on github!
 Make sure to only report a bug if nobody else has.
 
 ## Running
-1. git clone the repo
+1. Git clone the repo
 2. Create the solution with CreateSolution_portal2.bat, if you use an Visual Studio IDE other than 2022 modify the batch file to use that version
 3. Build the solution, currently IFM and SFMObjects have errors, please ignore these since the game will run without them.
 4. As vphysics-box3d uses cmake and VPC has not been replaced as the main engine build system, if you want to compile that you will need to use CMake.
