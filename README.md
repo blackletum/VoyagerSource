@@ -10,7 +10,7 @@ Currently, voyager source plans support for multiple games, including
 - Alien Swarm
 - CSGO
 - Left 4 Dead 2
-Currently, only Portal 2 has been fully ported and compiles successfully, but more games will be worked on in the near future. Episode 3 and HL2 game code compile and partially work, but are extremely buggy.
+- Currently, only Portal 2 has been fully ported and compiles successfully, but more games will be worked on in the near future. Episode 3 and HL2 game code compile and partially work, but are extremely buggy.
 
 ## Features
 * **Parts of the TF2 filesystem ported** which allows arbitrary vpk locations and more mount path options.
