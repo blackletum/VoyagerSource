@@ -268,35 +268,72 @@ public:
 		int index = size_cast< int > ( (intp) userData );
 		pList->triangleCount = g_pDispCollTrees[index].AABBTree_GetTrisInSphere( center, radius, pList->triangleIndices, ARRAYSIZE(pList->triangleIndices) );
 	}
-	void LevelInit( dphysdisp_t *pLump, int lumpSize )
+	void LevelInit( dphysdisp_t *pLump, int lumpSize
+#ifdef STRATA_SOURCE_SUPPORT
+		, int version = 0
+#endif
+	
+	)
 	{
 		if ( !pLump )
 		{
 			m_pDispHullData = NULL;
 			return;
 		}
-		int totalHullData = 0;
-		m_dispHullOffset.SetCount(g_DispCollTreeCount);
-		Assert(pLump->numDisplacements==g_DispCollTreeCount);
-		// count the size of the lump
-		unsigned short *pDataSize = (unsigned short *)(pLump+1);
-		for ( int i = 0; i < pLump->numDisplacements; i++ )
+#ifdef STRATA_SOURCE_SUPPORT
+		if (version == LUMP_PHYSDISP_VERSION)//strata has bigger sizes
 		{
-			if ( pDataSize[i] == (unsigned short)-1 )
+			int totalHullData = 0;
+			m_dispHullOffset.SetCount(g_DispCollTreeCount);
+			Assert(((dphysdisp2_t*)pLump)->numDisplacements == g_DispCollTreeCount);
+			// count the size of the lump
+
+			unsigned int* pDataSize = (unsigned int*)(((dphysdisp2_t*)pLump) + 1);
+			for (int i = 0; i < ((dphysdisp2_t*)pLump)->numDisplacements; i++)
 			{
-				m_dispHullOffset[i] = -1;
-				continue;
+				if (pDataSize[i] == (unsigned int)-1)
+				{
+					m_dispHullOffset[i] = -1;
+					continue;
+				}
+				m_dispHullOffset[i] = totalHullData;
+				totalHullData += pDataSize[i];
 			}
-			m_dispHullOffset[i] = totalHullData;
-			totalHullData += pDataSize[i];
-		}
-		m_pDispHullData = new byte[totalHullData];
-		byte *pData = (byte *)(pDataSize + pLump->numDisplacements);
-		memcpy( m_pDispHullData, pData, totalHullData );
+			m_pDispHullData = new byte[totalHullData];
+			byte* pData = (byte*)(pDataSize + ((dphysdisp2_t*)pLump)->numDisplacements);
+			memcpy(m_pDispHullData, pData, totalHullData);
 #if _DEBUG
-		int offset = pData - ((byte *)pLump);
-		Assert( offset + totalHullData == lumpSize );
+			int offset = pData - ((byte*)pLump);
+			Assert(offset + totalHullData == lumpSize);
 #endif
+		}
+		else
+#endif
+		{
+			int totalHullData = 0;
+			m_dispHullOffset.SetCount(g_DispCollTreeCount);
+			Assert(pLump->numDisplacements == g_DispCollTreeCount);
+			// count the size of the lump
+
+			unsigned short* pDataSize = (unsigned short*)(pLump + 1);
+			for (int i = 0; i < pLump->numDisplacements; i++)
+			{
+				if (pDataSize[i] == (unsigned short)-1)
+				{
+					m_dispHullOffset[i] = -1;
+					continue;
+				}
+				m_dispHullOffset[i] = totalHullData;
+				totalHullData += pDataSize[i];
+			}
+			m_pDispHullData = new byte[totalHullData];
+			byte* pData = (byte*)(pDataSize + pLump->numDisplacements);
+			memcpy(m_pDispHullData, pData, totalHullData);
+#if _DEBUG
+			int offset = pData - ((byte*)pLump);
+			Assert(offset + totalHullData == lumpSize);
+#endif
+		}
 	}
 	void LevelShutdown()
 	{
@@ -330,7 +367,7 @@ int CM_SurfacepropsForDisp( int index )
 }
 
 static CUtlVector< int > s_diagDisplacementsWithInvalidFaces;
-
+#ifndef STRATA_SOURCE_SUPPORT
 void CM_CreateDispPhysCollide( dphysdisp_t *pDispLump, int dispLumpSize )
 {
 	g_VirtualTerrain.LevelInit(pDispLump, dispLumpSize);
@@ -367,6 +404,44 @@ void CM_CreateDispPhysCollide( dphysdisp_t *pDispLump, int dispLumpSize )
 		g_TerrainList[i] = physcollision->CreateVirtualMesh( params );
 	}
 }
+#else
+void CM_CreateDispPhysCollide(dphysdisp_t* pDispLump, int dispLumpSize, int lumpVer)
+{
+	g_VirtualTerrain.LevelInit(pDispLump, dispLumpSize);
+	g_TerrainList.SetCount(g_DispCollTreeCount);
+
+	s_diagDisplacementsWithInvalidFaces.RemoveAll();
+	for (int i = 0; i < g_DispCollTreeCount; i++)
+	{
+		// Don't create a physics collision model for displacements that have been tagged as such.
+		CDispCollTree* pDispTree = &g_pDispCollTrees[i];
+		if (pDispTree && pDispTree->CheckFlags(CCoreDispInfo::SURF_NOPHYSICS_COLL))
+		{
+			g_TerrainList[i] = NULL;
+			continue;
+		}
+
+		if (!pDispTree->BCollisionFacesAreAllValid())
+		{
+			s_diagDisplacementsWithInvalidFaces.AddToTail(i);
+			DevWarning("DISP_VPHYSICS entire displacement vdisp_%04d will have no collision, dimensions (%.2f %.2f %.2f) from (%.2f %.2f %.2f) to (%.2f %.2f %.2f)\n", i,
+				abs(g_pDispBounds[i].maxs.x - g_pDispBounds[i].mins.x), abs(g_pDispBounds[i].maxs.y - g_pDispBounds[i].mins.y), abs(g_pDispBounds[i].maxs.z - g_pDispBounds[i].mins.z),
+				XYZ(g_pDispBounds[i].mins), XYZ(g_pDispBounds[i].maxs)
+			);
+
+			g_TerrainList[i] = NULL;
+			continue;
+		}
+
+		virtualmeshparams_t params;
+		params.pMeshEventHandler = &g_VirtualTerrain;
+		params.userData = (void*)(intp)i;
+		params.buildOuterHull = dispLumpSize > 0 ? false : true;
+
+		g_TerrainList[i] = physcollision->CreateVirtualMesh(params);
+	}
+}
+#endif
 
 #ifndef DEDICATED
 static void debug_drawdisp_boundbox_impl( int iDisp )

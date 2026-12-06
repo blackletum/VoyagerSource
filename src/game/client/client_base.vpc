@@ -56,12 +56,13 @@ $Configuration
 		$PreprocessorDefinitions		"$BASE;ENABLE_CHROMEHTMLWINDOW;ENABLE_STUDIO_SOFTBODY"
 		$Create/UsePrecompiledHeader	"Use Precompiled Header (/Yu)"		[!$PS3]
 		$Create/UsePCHThroughFile		"cbase.h"						 	[!$PS3]
-		$PrecompiledHeaderFile			"$(IntDir)/client.pch"				[!$PS3]
+		//$PrecompiledHeaderFile			"$(IntDir)/client.pch"				[!$PS3]
 		$AdditionalOptions			"$BASE /Zm168"
 	}
 
 	$Linker [!$PS3]
 	{
+		$AdditionalDependencies				"$BASE Ws2_32.lib odbc32.lib odbccp32.lib Shlwapi.lib Imm32.lib" [$WINDOWS]
 		$SystemLibraries				"iconv"     [$OSXALL]
 		$SystemFrameworks				"Carbon"
 		$SystemLibraries				"rt" [$LINUXALL]
@@ -1313,6 +1314,18 @@ $Project
 		$File	"game_controls\NavProgress.h"
 		$File	"game_controls\vguitextwindow.h"
 		$File	"game_controls\IconPanel.h"
+	}
+
+	$Folder "Link Libraries" [$WINDOWS]
+	{
+		$File		"$SRCDIR\lib\common\libpng$PLATSUBDIR\libpng.lib" [!$AT_LEAST_VS2015]
+		$File		"$SRCDIR\lib\common\libpng$PLATSUBDIR\2015\libpng.lib" [$AT_LEAST_VS2015]
+	}
+
+	$Folder	"Link Libraries"
+	{
+		$Lib	"$LIBCOMMON\jpeglib"
+		$LibExternal	"$LIBPUBLIC\libz" [!$OSXALL]
 	}
 	
 	$Folder	"Link Libraries"

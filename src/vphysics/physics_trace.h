@@ -22,6 +22,7 @@ struct Ray_t;
 class IVP_Compact_Surface;
 class IVP_Compact_Mopp;
 class IConvexInfo;
+class CPhysCollideAABBTree;
 enum
 {
 	COLLIDE_POLY = 0,
@@ -138,6 +139,10 @@ public:
 	virtual void ComputeOrthographicAreas( float epsilon ) {}
 	virtual void SetOrthographicAreas( const Vector &areas ) {}
 	virtual const collidemap_t *GetCollideMap() const { return NULL; }
+	virtual CPhysCollide* DuplicateAndScale(float flScale) const { return NULL; };
+
+	virtual const CPhysCollideAABBTree* GetAABBTree() const { return NULL; }
+	void SetAABBTree(CPhysCollideAABBTree* newcollide) { }
 };
 
 class ITraceObject
@@ -173,6 +178,8 @@ public:
 	Vector GetExtent( const CPhysCollide *pCollide, const Vector &collideOrigin, const QAngle &collideAngles, const Vector &direction );
 
 	bool IsBoxIntersectingCone( const Vector &boxAbsMins, const Vector &boxAbsMaxs, const truncatedcone_t &cone );
+
+	bool SweepBoxAxisAlignedIVP(const Ray_t& raySrc, const CPhysCollide* pSurface, const CPhysCollideAABBTree* pTree, trace_t* ptr);
 };
 
 
@@ -240,5 +247,10 @@ inline void CVisitHash::NewVisit( void )
 
 extern IVP_SurfaceManager *CreateSurfaceManager( const CPhysCollide *pCollisionModel, short &collideType );
 extern void OutputCollideDebugInfo( const CPhysCollide *pCollisionModel );
+
+
+extern CPhysCollideAABBTree* Trace_CreateAABBTree(const CPhysCollide* pSurface);
+
+extern void Trace_DestroyAABBTree(CPhysCollideAABBTree* pTree);
 
 #endif // PHYSICS_TRACE_H

@@ -3511,7 +3511,7 @@ void CNPC_Hunter::StartTask( const Task_t *pTask )
 		case TASK_HUNTER_STAGGER:
 		{
 			// Stagger in the direction the impact force would push us.
-			VMatrix worldToLocalRotation = EntityToWorldTransform();
+			VMatrix worldToLocalRotation(EntityToWorldTransform());
 			Vector vecLocalStaggerDir = worldToLocalRotation.InverseTR().ApplyRotation( m_vecStaggerDir );
 			
 			float flStaggerYaw = VecToYaw( vecLocalStaggerDir );

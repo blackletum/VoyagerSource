@@ -894,13 +894,13 @@ bool C_GameInstructor::ReadSaveData( void )
 			Warning( "C_GameInstructor::ReadSaveData failed to read %s\n", tdKey.Access() );
 			continue;
 		}
-
+#ifndef HL2_CLIENT_DLL
 		TitleData3::GameInstructorData_t::LessonInfo_t li;
 		li.u8dummy = TitleDataFieldsDescriptionGetValue<uint8>( fdKey, pPlayer );
-		
+
 		pLesson->SetDisplayCount( li.display );
 		pLesson->SetSuccessCount( li.success );
-
+#endif
 		if ( Q_strcmp( pLesson->GetName(), "version number" ) == 0 )
 		{
 			nVersion = pLesson->GetSuccessCount();
@@ -948,6 +948,7 @@ void C_GameInstructor::KeyValueBuilder( KeyValues *pKeyValues )
 	for ( int i = 0; i < m_Lessons.Count();++i )
 	{
 		CBaseLesson *pLesson = m_Lessons[ i ];
+#ifndef HL2_CLIENT_DLL
 		TitleData3::GameInstructorData_t::LessonInfo_t li;
 		li.u8dummy = 0;
 		li.display = pLesson->GetDisplayCount() & 0xF;
@@ -964,6 +965,7 @@ void C_GameInstructor::KeyValueBuilder( KeyValues *pKeyValues )
 		{
 			DevWarning( "C_GameInstructor::KeyValueBuilder did not save %s; is it missing from inc_gameinstructor_lessons.inc\n", tdKey.Access() );
 		}
+#endif
 	}
 }
 

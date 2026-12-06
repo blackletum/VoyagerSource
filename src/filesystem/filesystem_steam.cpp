@@ -361,6 +361,7 @@ void CFileSystem_Steam::Shutdown()
 
 void CFileSystem_Steam::LoadAndStartSteam()
 {
+#ifndef NO_STEAM//well i suppose it should be obvious, no steam means no start steam
 	if ( !m_hSteamDLL )
 	{
 		const char *pchSteamInstallPath = SteamAPI_GetSteamInstallPath();
@@ -424,6 +425,7 @@ void CFileSystem_Steam::LoadAndStartSteam()
 #endif
 		_exit( -1 );
 	}
+#endif
 }
 
 

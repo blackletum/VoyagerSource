@@ -50,6 +50,9 @@ BEGIN_NETWORK_TABLE( C_WeaponPortalgun, DT_WeaponPortalgun )
 	RecvPropEHandle( RECVINFO( m_hSecondaryPortal ) ),
 	RecvPropVector( RECVINFO( m_vecBluePortalPos ) ),
 	RecvPropVector( RECVINFO( m_vecOrangePortalPos ) ),
+
+	RecvPropBool(RECVINFO(m_bCanPlacePortal1OnThisSurface)),
+	RecvPropBool(RECVINFO(m_bCanPlacePortal2OnThisSurface)),
 END_NETWORK_TABLE()
 
 BEGIN_PREDICTION_DATA( C_WeaponPortalgun )
@@ -58,7 +61,12 @@ BEGIN_PREDICTION_DATA( C_WeaponPortalgun )
 	DEFINE_PRED_FIELD( m_iLastFiredPortal, FIELD_INTEGER, FTYPEDESC_INSENDTABLE ),
 	DEFINE_PRED_FIELD( m_bOpenProngs, FIELD_BOOLEAN, FTYPEDESC_INSENDTABLE ),
 	DEFINE_PRED_FIELD( m_EffectState,	FIELD_INTEGER,	FTYPEDESC_INSENDTABLE ),
+
+	DEFINE_PRED_FIELD(m_bCanPlacePortal1OnThisSurface, FIELD_BOOLEAN, FTYPEDESC_INSENDTABLE),
+	DEFINE_PRED_FIELD(m_bCanPlacePortal2OnThisSurface, FIELD_BOOLEAN, FTYPEDESC_INSENDTABLE),
+
 END_PREDICTION_DATA()
+
 
 LINK_ENTITY_TO_CLASS( weapon_portalgun, C_WeaponPortalgun );
 PRECACHE_WEAPON_REGISTER(weapon_portalgun);

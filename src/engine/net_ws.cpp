@@ -3256,7 +3256,7 @@ static void RegisterSdrSpewFunc()
 }
 
 #ifndef DEDICATED
-
+#ifndef NO_STEAM
 // Initialize steam client datagram lib if we haven't already
 static bool CheckInitSteamDatagramClientLib()
 {
@@ -3277,7 +3277,7 @@ static bool CheckInitSteamDatagramClientLib()
 
 	return true;
 }
-
+#endif
 typedef CUtlMap< HSteamNetConnection, ConnectionStats_t, int, CDefLess<HSteamNetConnection> > StatsByConnHandle;
 
 static void PrintListenSocketStats( const netsocket_t &sock, const char *pszDescription, HSteamListenSocket hListenSock, StatsByConnHandle &mapStats )
@@ -3508,8 +3508,10 @@ static void OpenSocketInternal( int nModule, int nSetPort, int nDefaultPort, con
 		g_pSteamSocketMgr->OpenSocket( *handle, nModule, nSetPort, nDefaultPort, pName, nProtocol, bTryAny );
 	}
 	#ifndef DEDICATED
+#ifndef NO_STEAM
 		if ( nModule == NS_CLIENT )
 			CheckInitSteamDatagramClientLib();
+#endif
 	#endif
 }
 
@@ -4455,11 +4457,13 @@ void NET_Init( bool bIsDedicated )
 
 	// Go ahead and create steam datagram client, and start measuring pings to data centers
 	#ifndef DEDICATED
+#ifndef NO_STEAM
 	if ( CheckInitSteamDatagramClientLib() )
 	{
 		if ( ::SteamNetworkingUtils() )
 			::SteamNetworkingUtils()->CheckPingDataUpToDate( 0.0f );
 	}
+#endif
 	#endif
 }
 
@@ -4747,12 +4751,13 @@ void NET_SteamDatagramServerListen( int sock, int nVirtualPort )
 	static bool bOnce = false;
 	if ( !bOnce )
 	{
+#ifndef NO_STEAM
 		RegisterSdrSpewFunc();
-
 		SteamDatagramErrMsg errMsg;
 		if ( !SteamDatagramServer_Init( errMsg ) )
 			Plat_FatalError( "SteamDatagramServer_Init failed.  %s\n", errMsg );
 		Msg( "SteamDatagramServer_Init succeeded\n" );
+#endif
 		bOnce = true;
 	}
 

@@ -600,10 +600,12 @@ void CLocatorTarget::SetBinding( const char *pszBinding )
 	int nSteamControllerCount = 0;
 	if ( nBindingLookupFlags == BINDINGLOOKUP_STEAMCONTROLLER_ONLY )
 	{
+#ifndef NO_STEAM
 		if ( steamapicontext && steamapicontext->SteamController() )
 		{
 			nSteamControllerCount = steamapicontext->SteamController()->GetConnectedControllers( nSteamControllerHandles );
 		}
+#endif
 	}
 
 // 	Msg("    m_bWasControllerLast     : %s\n", m_bWasControllerLast ? "TRUE" : "FALSE" );
@@ -622,7 +624,7 @@ void CLocatorTarget::SetBinding( const char *pszBinding )
 			{
 				pszSearchToken++;
 			}
-
+#ifndef NO_STEAM
 			const ControllerActionSetHandle_t handleActionSet = steamapicontext->SteamController()->GetActionSetHandle( "GameControls" );
 
 			// Get the handle for the game action matching the command.
@@ -645,6 +647,7 @@ void CLocatorTarget::SetBinding( const char *pszBinding )
 					SetSteamControllerBindingToOrigin( eOrigins, nOriginalToken, pszSearchToken );
 				}
 			}
+#endif
 		}
 		else
 		{

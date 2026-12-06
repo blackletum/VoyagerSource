@@ -982,7 +982,7 @@ void CNetGraphPanel::DrawTextFields( int graphvalue, int x, int y, int w, netban
 	DrawColoredText( font, x + tickTextWide, y, servercolor, sz );
 
 	y += textTall;
-
+#ifndef NO_STEAM//theaperturecat this depends on steam
 	if ( net_graphipc.GetFloat() > 0 )
 	{
 		// Track Steam IPC per-frame calls
@@ -1024,6 +1024,7 @@ void CNetGraphPanel::DrawTextFields( int graphvalue, int x, int y, int w, netban
 
 		y += textTall;
 	}
+#endif
 
 	// Draw legend
 	if ( graphvalue >= 3 )

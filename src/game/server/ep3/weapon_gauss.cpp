@@ -651,7 +651,7 @@ void CWeaponGauss::AddViewKick( void )
 
 bool CWeaponGauss::Deploy( void )
 {
-	if ( DefaultDeploy( (char*)GetViewModel(), (char*)GetWorldModel(), ACT_VM_DRAW, (char*)GetAnimPrefix() ) )
+	if ( DefaultDeploy( (char*)GetViewModel(), (char*)GetWorldModel(), ACT_VM_DRAW ) )
 	{
 		CBasePlayer *pPlayer = ToBasePlayer( GetOwner() );
 		if ( pPlayer )

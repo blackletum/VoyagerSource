@@ -5149,7 +5149,7 @@ void CNPC_Blob::GetShapeTargetEdgeListFromBaseAnimating( CBaseAnimating *pBaseAn
 			ShapeEdge_t edge;
 			QAngle vAngle;
 
-			mstudiobone_t *pStartBone = pStudioHdr->pBone( iBone );
+			const mstudiobone_t *pStartBone = pStudioHdr->pBone( iBone );
 			Assert( pStartBone );
 			if ( pStartBone && ( pStartBone->parent >= 0 ) )
 			{
@@ -8522,7 +8522,7 @@ void CNPC_Blob::GatherConditions( void )
 			else
 			{
 				// Ok, screw it
-				m_hAutoSplitBlob = NULL;
+				m_hAutoSplitBlob = nullptr;
 				m_fAutoSplitTimeOut = 0.0f;
 			}
 		}
@@ -12282,7 +12282,7 @@ void CNPC_Blob::DrawDebugGeometryOverlays( void )
 		// Display the blob's current schedule and task
 		const char *pScheduleName = GetCurSchedule()->GetName();
 		const char *pTaskName = GetTask() ? TaskName( GetTask()->iTask ) : "";
-		const char *pStalkState = pStalkStates[ clamp( m_eBlobStalkState, 0, BLOB_STALK_NUMSTATES ) ];
+		const char *pStalkState = pStalkStates[ clamp( (int)m_eBlobStalkState, 0, (int)BLOB_STALK_NUMSTATES ) ];
 		Q_snprintf( tempstr, sizeof( tempstr ), "%s [%s] [%s]", pScheduleName, pTaskName, pStalkState );
 		EntityText( offset++, tempstr, textPersist, 255, 255, 255 );
 	}
@@ -12445,7 +12445,7 @@ int	CNPC_Blob::Restore( IRestore &restore )
 		{
 			EHANDLE hHandle;
 			restore.ReadEHandle( &hHandle );
-			pWrite[i].hPipeExit = hHandle;
+			pWrite[i].hPipeExit = (CHandle<CFunc_Pipe_Entrance>&)hHandle;
 			restore.ReadFloat( &pWrite[i].fArrivalTime );
 		}
 	}

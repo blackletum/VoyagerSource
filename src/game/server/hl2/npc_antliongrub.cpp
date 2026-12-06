@@ -15,6 +15,7 @@
 #include "items.h"
 #include "item_dynamic_resupply.h"
 #include "npc_vortigaunt_episodic.h"
+#include "usermessages.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -918,9 +919,9 @@ bool CGrubNugget::MyTouch( CBasePlayer *pPlayer )
 	CSingleUserRecipientFilter user( pPlayer );
 	user.MakeReliable();
 
-	UserMessageBegin( user, "ItemPickup" );
-	WRITE_STRING( GetClassname() );
-	MessageEnd();
+	CUsrMsg_ItemPickup msg;
+	msg.set_item(GetClassname());
+	SendUserMessage(user, UM_ItemPickup, msg);
 
 	CPASAttenuationFilter filter( pPlayer, "GrubNugget.Touch" );
 	EmitSound( filter, pPlayer->entindex(), "GrubNugget.Touch" );

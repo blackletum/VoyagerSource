@@ -303,11 +303,11 @@ void CM_InitPortalOpenState( CCollisionBSPData *pBSPData )
 	BitVec_ClearAll( pBSPData->isPortalOpen.Base(), pBSPData->GetPortalOpenWordCount() );
 }
 
-ConVar force_paint_in_map("force_paint_in_map", "0", 0, "Force paint to be enabled in map on map load - changing this mid gameplay does not work");
+ConVar voy_force_paint_in_map("voy_force_paint_in_map", "0", 0, "Force paint to be enabled in map on map load - changing this mid gameplay does not work");
 
 void CM_RegisterPaintMap( CCollisionBSPData *pBSPData )
 {
-	if (force_paint_in_map.GetBool())
+	if (voy_force_paint_in_map.GetBool())
 	{
 		g_PaintManager.m_bShouldRegister = true;
 	}

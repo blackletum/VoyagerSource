@@ -2019,7 +2019,7 @@ void Host_ReadConfiguration( const int iController, const bool readDefault )
 	}
 #else
 	bool saveconfig = false;
-
+#ifndef NO_STEAM
 	ISteamRemoteStorage *pRemoteStorage = Steam3Client().SteamClient() ? (ISteamRemoteStorage *)Steam3Client().SteamClient()->GetISteamGenericInterface(
 		SteamAPI_GetHSteamUser(), SteamAPI_GetHSteamPipe(), STEAMREMOTESTORAGE_INTERFACE_VERSION ):NULL;
 
@@ -2040,7 +2040,7 @@ void Host_ReadConfiguration( const int iController, const bool readDefault )
 			GetFileFromRemoteStorage( pRemoteStorage, "cfg/config.cfg", "cfg/config.cfg", "USRLOCAL" );
 		}
 	}
-
+#endif
 	if ( g_pFileSystem->FileExists( "//usrlocal/cfg/config.cfg" ) )
 	{
 		Cbuf_AddText( Cbuf_GetCurrentPlayer(), "exec config.cfg usrlocal\n" );

@@ -35,6 +35,9 @@ extern bool g_bShowGhostedPortals;
 
 static ConVar	hud_quickinfo( "hud_quickinfo", "1", FCVAR_ARCHIVE );
 static ConVar	hud_quickinfo_swap( "hud_quickinfo_swap", "0", FCVAR_ARCHIVE );
+//static 
+
+ConVarRef	voy_hud_quickinfo_old_portal1("voy_hud_quickinfo_old_portal1");
 
 extern ConVar crosshair;
 
@@ -90,11 +93,11 @@ private:
 	CHudTexture	*m_icon_rb;		// right bracket, full
 	CHudTexture	*m_icon_lb;		// left bracket, full
 
-//	CHudTexture	*m_icon_rbe;	// right bracket, empty
-//	CHudTexture	*m_icon_lbe;	// left bracket, empty
+	CHudTexture	*m_icon_rbe_portal;	// right bracket, empty
+	CHudTexture	*m_icon_lbe_portal;	// left bracket, empty
 
-//	CHudTexture	*m_icon_rbnone;	// right bracket
-//	CHudTexture	*m_icon_lbnone;	// left bracket
+	CHudTexture	*m_icon_rbnone;	// right bracket
+	CHudTexture	*m_icon_lbnone;	// left bracket
 	
 	int		m_nArrowTexture;
 
@@ -192,12 +195,19 @@ void CHUDQuickInfo::VidInit( void )
 
 	m_icon_rb = HudIcons().GetIcon( "portal_crosshair_right_valid" );
 	m_icon_lb = HudIcons().GetIcon( "portal_crosshair_left_valid" );
-//	m_icon_rbe = HudIcons().GetIcon( "portal_crosshair_last_placed" );
-//	m_icon_lbe = HudIcons().GetIcon( "portal_crosshair_last_placed" );
+	//m_icon_rbe = HudIcons().GetIcon( "portal_crosshair_last_placed" );
+	//m_icon_lbe = HudIcons().GetIcon( "portal_crosshair_last_placed" );
 	m_icon_rbn = HudIcons().GetIcon( "portal_crosshair_right_invalid" );
 	m_icon_lbn = HudIcons().GetIcon( "portal_crosshair_left_invalid" );
-//	m_icon_rbnone = HudIcons().GetIcon( "crosshair_right" );
-//	m_icon_lbnone = HudIcons().GetIcon( "crosshair_left" );
+	m_icon_rbnone = HudIcons().GetIcon( "crosshair_right" );
+	m_icon_lbnone = HudIcons().GetIcon( "crosshair_left" );
+
+		//m_icon_rb_portal = HudIcons().GetIcon("portal_crosshair_right_valid");
+		//m_icon_lb_portal = HudIcons().GetIcon("portal_crosshair_left_valid");
+		m_icon_rbe_portal = HudIcons().GetIcon("portal_crosshair_last_placed");
+		m_icon_lbe_portal = HudIcons().GetIcon("portal_crosshair_last_placed");
+		//m_icon_rbn_portal = HudIcons().GetIcon("portal_crosshair_right_invalid");
+		//m_icon_lbn_portal = HudIcons().GetIcon("portal_crosshair_left_invalid");
 
 }
 
@@ -513,10 +523,32 @@ void CHUDQuickInfo::Paint()
 	Color lastPlaced1Color = Color( portal1Color[0], portal1Color[1], portal1Color[2], iBaseLastPlacedAlpha );
 	Color lastPlaced2Color = Color( portal2Color[0], portal2Color[1], portal2Color[2], iBaseLastPlacedAlpha );
 
+	bool bPortalPlacability[2];
+
+	if (pPortalgun && voy_hud_quickinfo_old_portal1.GetBool())
+	{
+		bPortalPlacability[0] = pPortalgun->GetPortal1Placablity();// > 0.5f;
+			bPortalPlacability[1] = pPortalgun->GetPortal2Placablity();// > 0.5f;
+		Msg("Placeability blue %s, Placeability orange %s\n",bPortalPlacability[0] ? "true" : "false", bPortalPlacability[1] ? "true" : "false");
+	}
+
+
+
 	if ( pPortalgun->CanFirePortal1() && pPortalgun->CanFirePortal2() )
 	{
-		bool bBluePortalOpen = ( ( bSwaped ) ? ( pPortalgun->GetOrangePortalPosition() != vec3_invalid ) : ( pPortalgun->GetBluePortalPosition() != vec3_invalid ) );
-		bool bOrangePortalOpen = ( ( bSwaped ) ? ( pPortalgun->GetBluePortalPosition() != vec3_invalid ) : ( pPortalgun->GetOrangePortalPosition() != vec3_invalid ) );
+		bool bBluePortalOpen;
+		bool bOrangePortalOpen;
+
+		if (voy_hud_quickinfo_old_portal1.GetBool())
+		{
+			bBluePortalOpen = ((bSwaped) ? (bPortalPlacability[1]) : (bPortalPlacability[0]));
+			bOrangePortalOpen = ((bSwaped) ? (bPortalPlacability[0]) : (bPortalPlacability[1]));
+		}
+		else
+		{
+			bBluePortalOpen = ((bSwaped) ? (pPortalgun->GetOrangePortalPosition() != vec3_invalid) : (pPortalgun->GetBluePortalPosition() != vec3_invalid));
+			bOrangePortalOpen = ((bSwaped) ? (pPortalgun->GetBluePortalPosition() != vec3_invalid) : (pPortalgun->GetOrangePortalPosition() != vec3_invalid));
+		}
 
 		lastPlaced1Color[3] = ( bBluePortalOpen ) ? (255-flFadeAlpha) : 0.0f;
 		lastPlaced2Color[3] = ( bOrangePortalOpen ) ? (255-flFadeAlpha) : 0.0f;
@@ -558,6 +590,95 @@ void CHUDQuickInfo::Paint()
 		m_icon_rb->EffectiveHeight( m_flPortalIconScale ),
 		bCompleteWeapon ? lastPlaced2Color : clrPortal, 
 		flApparentZ );
+
+	if (voy_hud_quickinfo_old_portal1.GetBool())
+	{
+		//const int iBaseLastPlacedAlpha = 128;
+		Color lastPlaced1Color = Color(portal1Color[0], portal1Color[1], portal1Color[2], iBaseLastPlacedAlpha);
+		Color lastPlaced2Color = Color(portal2Color[0], portal2Color[1], portal2Color[2], iBaseLastPlacedAlpha);
+
+		const float fLastPlacedAlphaLerpSpeed = 300.0f;
+
+
+		float fLeftPlaceBarFill = 0.0f;
+		float fRightPlaceBarFill = 0.0f;
+
+		if (pPortalgun->CanFirePortal1() && pPortalgun->CanFirePortal2())
+		{
+			int iDrawLastPlaced = 0;
+
+			//do last placed indicator effects
+			if (pPortalgun->GetLastFiredPortal() == 1)
+			{
+				iDrawLastPlaced = 0;
+				fLeftPlaceBarFill = 1.0f;
+			}
+			else if (pPortalgun->GetLastFiredPortal() == 2)
+			{
+				iDrawLastPlaced = 1;
+				fRightPlaceBarFill = 1.0f;
+			}
+
+			if (m_bLastPlacedAlphaCountingUp[iDrawLastPlaced])
+			{
+				m_fLastPlacedAlpha[iDrawLastPlaced] += gpGlobals->absoluteframetime * fLastPlacedAlphaLerpSpeed * 2.0f;
+				if (m_fLastPlacedAlpha[iDrawLastPlaced] > 255.0f)
+				{
+					m_bLastPlacedAlphaCountingUp[iDrawLastPlaced] = false;
+					m_fLastPlacedAlpha[iDrawLastPlaced] = 255.0f - (m_fLastPlacedAlpha[iDrawLastPlaced] - 255.0f);
+				}
+			}
+			else
+			{
+				m_fLastPlacedAlpha[iDrawLastPlaced] -= gpGlobals->absoluteframetime * fLastPlacedAlphaLerpSpeed;
+				if (m_fLastPlacedAlpha[iDrawLastPlaced] < (float)iBaseLastPlacedAlpha)
+				{
+					m_fLastPlacedAlpha[iDrawLastPlaced] = (float)iBaseLastPlacedAlpha;
+				}
+			}
+
+			//reset the last placed indicator on the other side
+			m_fLastPlacedAlpha[1 - iDrawLastPlaced] -= gpGlobals->absoluteframetime * fLastPlacedAlphaLerpSpeed;
+			if (m_fLastPlacedAlpha[1 - iDrawLastPlaced] < 0.0f)
+			{
+				m_fLastPlacedAlpha[1 - iDrawLastPlaced] = 0.0f;
+			}
+			m_bLastPlacedAlphaCountingUp[1 - iDrawLastPlaced] = true;
+
+			if (pPortalgun->GetLastFiredPortal() != 0)
+			{
+				lastPlaced1Color[3] = m_fLastPlacedAlpha[0];
+				lastPlaced2Color[3] = m_fLastPlacedAlpha[1];
+			}
+			else
+			{
+				lastPlaced1Color[3] = 0.0f;
+				lastPlaced2Color[3] = 0.0f;
+			}
+		}
+
+		m_icon_lbe_portal->DrawSelf(
+			xCenter - m_icon_lbe_portal->EffectiveWidth(m_flPortalIconScale) / 2,
+			yCenter - m_icon_lbe_portal->EffectiveHeight(m_flPortalIconScale) / 2,
+			m_icon_lbe_portal->EffectiveWidth(m_flPortalIconScale),
+			m_icon_lbe_portal->EffectiveHeight(m_flPortalIconScale),
+			bCompleteWeapon ? lastPlaced1Color : clrPortal,
+			flApparentZ);
+
+		m_icon_rbe_portal->DrawSelf(
+			xCenter + m_icon_rbe_portal->EffectiveWidth(m_flPortalIconScale) / 2,
+			yCenter + m_icon_rbe_portal->EffectiveHeight(m_flPortalIconScale) / 2,
+			m_icon_rbe_portal->EffectiveWidth(m_flPortalIconScale),
+			m_icon_rbe_portal->EffectiveHeight(m_flPortalIconScale),
+			bCompleteWeapon ? lastPlaced2Color : clrPortal,
+			flApparentZ);
+
+		//m_icon_lbe_portal->DrawSelf(xCenter_portal - (m_icon_lbe_portal->Width() * 1.85f), yCenter_portal, lastPlaced1Color);
+		//m_icon_rbe_portal->DrawSelf(xCenter_portal + (m_icon_rbe_portal->Width() * 0.75f), yCenter_portal, lastPlaced2Color);
+	}
+
+
+
 }
 
 //-----------------------------------------------------------------------------

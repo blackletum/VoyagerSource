@@ -10,6 +10,7 @@
 #include "player.h"
 #include "items.h"
 #include "in_buttons.h"
+#include "usermessages.h"
 #include "engine/ienginesound.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
@@ -71,9 +72,9 @@ bool CHealthKit::MyTouch( CBasePlayer *pPlayer )
 		CSingleUserRecipientFilter user( pPlayer );
 		user.MakeReliable();
 
-		UserMessageBegin( user, "ItemPickup" );
-			WRITE_STRING( GetClassname() );
-		MessageEnd();
+		CUsrMsg_ItemPickup msg;
+		msg.set_item(GetClassname());
+		SendUserMessage(user, UM_ItemPickup, msg);
 
 		CPASAttenuationFilter filter( pPlayer, "HealthKit.Touch" );
 		EmitSound( filter, pPlayer->entindex(), "HealthKit.Touch" );
@@ -124,9 +125,9 @@ public:
 			CSingleUserRecipientFilter user( pPlayer );
 			user.MakeReliable();
 
-			UserMessageBegin( user, "ItemPickup" );
-				WRITE_STRING( GetClassname() );
-			MessageEnd();
+			CUsrMsg_ItemPickup msg;
+			msg.set_item(GetClassname());
+			SendUserMessage(user, UM_ItemPickup, msg);
 
 			CPASAttenuationFilter filter( pPlayer, "HealthVial.Touch" );
 			EmitSound( filter, pPlayer->entindex(), "HealthVial.Touch" );

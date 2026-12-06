@@ -15,6 +15,111 @@
 #include "tier0/vprof.h"
 #include "mathlib/ssemath.h"
 #include "tier0/tslist.h"
+#include "coordsize.h"
+#include "collisionutils.h"
+// 
+
+
+bool IsBoxIntersectingBox(const Vector& boxMin1, const Vector& boxMax1,
+	const Vector& boxMin2, const Vector& boxMax2)
+{
+	Assert(boxMin1[0] <= boxMax1[0]);
+	Assert(boxMin1[1] <= boxMax1[1]);
+	Assert(boxMin1[2] <= boxMax1[2]);
+	Assert(boxMin2[0] <= boxMax2[0]);
+	Assert(boxMin2[1] <= boxMax2[1]);
+	Assert(boxMin2[2] <= boxMax2[2]);
+
+	if ((boxMin1[0] > boxMax2[0]) || (boxMax1[0] < boxMin2[0]))
+		return false;
+	if ((boxMin1[1] > boxMax2[1]) || (boxMax1[1] < boxMin2[1]))
+		return false;
+	if ((boxMin1[2] > boxMax2[2]) || (boxMax1[2] < boxMin2[2]))
+		return false;
+	return true;
+}
+bool FASTCALL IsBoxIntersectingRay(const fltx4& inBoxMin, const fltx4& inBoxMax,
+	const fltx4& origin, const fltx4& delta, const fltx4& invDelta, // ray parameters
+	const fltx4& vTolerance ///< eg from ReplicateX4(flTolerance)
+)
+{
+	// Load the unaligned ray/box parameters into SIMD registers
+	// compute the mins/maxs of the box expanded by the ray extents
+	// relocate the problem so that the ray start is at the origin.
+
+#if defined( _X360 ) || defined( _PS3 )
+	boxMin = SubSIMD(boxMin, origin);
+	boxMax = SubSIMD(boxMax, origin);
+#else
+	fltx4 boxMin = SubSIMD(inBoxMin, origin);
+	fltx4 boxMax = SubSIMD(inBoxMax, origin);
+#endif
+
+	// Check to see if the origin (start point) and the end point (delta) are on the same side
+	// of any of the box sides - if so there can be no intersection
+	bi32x4 startOutMins = AndSIMD(CmpLtSIMD(Four_Zeros, boxMin), CmpLtSIMD(delta, boxMin));
+	bi32x4 startOutMaxs = AndSIMD(CmpGtSIMD(Four_Zeros, boxMax), CmpGtSIMD(delta, boxMax));
+	if (IsAnyTrue(SetWToZeroSIMD(OrSIMD(startOutMaxs, startOutMins))))
+		return false;
+
+	// now build the per-axis interval of t for intersections
+	boxMin = SubSIMD(boxMin, vTolerance);
+	boxMax = AddSIMD(boxMax, vTolerance);
+
+	boxMin = MulSIMD(boxMin, invDelta);
+	boxMax = MulSIMD(boxMax, invDelta);
+
+	// now sort the interval per axis
+	fltx4 mint = MinSIMD(boxMin, boxMax);
+	fltx4 maxt = MaxSIMD(boxMin, boxMax);
+
+	// now find the intersection of the intervals on all axes
+	fltx4 firstOut = FindLowestSIMD3(maxt);
+	fltx4 lastIn = FindHighestSIMD3(mint);
+	// NOTE: This is really a scalar quantity now [t0,t1] == [lastIn,firstOut]
+	firstOut = MinSIMD(firstOut, Four_Ones);
+	lastIn = MaxSIMD(lastIn, Four_Zeros);
+
+	// If the final interval is valid lastIn<firstOut, check for separation
+	bi32x4 separation = CmpGtSIMD(lastIn, firstOut);
+
+	return IsAllZeros(separation);
+}
+
+
+bool FASTCALL IsBoxIntersectingRay( const fltx4& boxMin, const fltx4& boxMax, 
+const Ray_t& ray, const fltx4& fl4Tolerance )
+{
+	fltx4 rayStart = LoadAlignedSIMD(ray.m_Start);
+	fltx4 rayExtents = LoadAlignedSIMD(ray.m_Extents);
+	if (!ray.m_IsSwept)
+	{
+
+		fltx4 rayMins, rayMaxs;
+		rayMins = SubSIMD(rayStart, rayExtents);
+		rayMaxs = AddSIMD(rayStart, rayExtents);
+		rayMins = AddSIMD(rayMins, fl4Tolerance);
+		rayMaxs = AddSIMD(rayMaxs, fl4Tolerance);
+
+		VectorAligned vecBoxMin, vecBoxMax, vecRayMins, vecRayMaxs;
+		StoreAlignedSIMD(vecBoxMin.Base(), boxMin);
+		StoreAlignedSIMD(vecBoxMax.Base(), boxMax);
+		StoreAlignedSIMD(vecRayMins.Base(), rayMins);
+		StoreAlignedSIMD(vecRayMaxs.Base(), rayMaxs);
+
+		return IsBoxIntersectingBox(vecBoxMin, vecBoxMax, vecRayMins, vecRayMaxs);
+	}
+
+	fltx4 rayDelta = LoadAlignedSIMD(ray.m_Delta);
+	fltx4 vecExpandedBoxMin, vecExpandedBoxMax;
+	vecExpandedBoxMin = SubSIMD(boxMin, rayExtents);
+	vecExpandedBoxMax = AddSIMD(boxMax, rayExtents);
+
+	return IsBoxIntersectingRay(vecExpandedBoxMin, vecExpandedBoxMax, rayStart, rayDelta, ReciprocalSIMD(rayDelta), fl4Tolerance);
+}
+// 
+// 
+// 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -383,30 +488,63 @@ public:
 			m_pVisitHash = AllocVisitHash();
 	}
 
-	void SetLedge( const IVP_Compact_Ledge *pLedge )
+	bool BuildSingleTriangleCache(const IVP_Compact_Ledge* pLedge)
+	{
+#if !USE_VERT_CACHE
+		return false;
+#else
+		if (pLedge->get_n_triangles() > 2)
+			return false;
+		const IVP_Compact_Triangle* pTri = pLedge->get_first_triangle();
+		int v0 = pTri->get_edge(0)->get_start_point_index();
+		int v1 = pTri->get_edge(1)->get_start_point_index();
+		int v2 = pTri->get_edge(2)->get_start_point_index();
+		m_cacheCount = 1;
+		const VectorAligned* RESTRICT pVerts = (const VectorAligned*)m_pLedge->get_point_array();
+		m_vertCache[0].LoadAndSwizzleAligned(pVerts[v0].Base(), pVerts[v1].Base(), pVerts[v2].Base(), pVerts[v0].Base());
+		m_vertCache[0].RotateBy(*((const matrix3x4_t*)&m_ivpLocalToHLWorld));
+		return true;
+#endif
+	}
+
+	void SetLedge(const IVP_Compact_Ledge* pLedge, int nIndex = 0)
 	{
 		m_pLedge = pLedge;
 		m_pLeafmap = NULL;
-		if ( !pLedge )
+		if (!pLedge)
 			return;
 
 #if USE_VERT_CACHE
 		m_cacheCount = 0;
 #endif
-		if ( m_pCollideMap )
+		if (m_pCollideMap)
 		{
-			for ( int i = 0; i < m_pCollideMap->leafCount; i++ )
+			if (nIndex < m_pCollideMap->leafCount && m_pCollideMap->leafmap[nIndex].pLeaf == pLedge)
 			{
-				if ( m_pCollideMap->leafmap[i].pLeaf == pLedge )
+				m_pLeafmap = &m_pCollideMap->leafmap[nIndex];
+				if (!BuildLeafmapCache(&m_pCollideMap->leafmap[nIndex]))
+				{
+					AllocateVisitHash();
+				}
+				return;
+			}
+			for (int i = 0; i < m_pCollideMap->leafCount; i++)
+			{
+				if (m_pCollideMap->leafmap[i].pLeaf == pLedge)
 				{
 					m_pLeafmap = &m_pCollideMap->leafmap[i];
-					if ( !BuildLeafmapCache( &m_pCollideMap->leafmap[i] ) )
+					if (!BuildLeafmapCache(&m_pCollideMap->leafmap[i]))
 					{
 						AllocateVisitHash();
 					}
 					return;
 				}
 			}
+		}
+		else if (pLedge->get_n_triangles() == 2)
+		{
+			if (BuildSingleTriangleCache(pLedge))
+				return;
 		}
 		AllocateVisitHash();
 	}
@@ -416,7 +554,7 @@ public:
 		const IVP_Compact_Ledgetree_Node *node = m_pSurface->get_compact_ledge_tree_root();
 		if ( node->is_terminal() == IVP_TRUE )
 		{
-			SetLedge( node->get_compact_ledge() );
+			SetLedge( node->get_compact_ledge(), node->nLedgeIndex);
 			return true;
 		}
 		SetLedge( NULL );
@@ -1165,7 +1303,7 @@ inline void CTraceSolverSweptObject::SweepAgainstNode(const IVP_Compact_Ledgetre
 	unsigned int ledgeContents = m_pConvexInfo->GetContents( ledge->get_client_data() );
 	if (m_contentsMask & ledgeContents)
 	{
-		m_obstacleIVP->SetLedge( ledge );
+		m_obstacleIVP->SetLedge( ledge, node->nLedgeIndex);
 		if ( SweepSingleConvex() )
 		{
 			if ( m_traceLength < m_totalTraceLength )
@@ -2340,7 +2478,7 @@ void TraceGetAABB_r( Vector *pMins, Vector *pMaxs, const IVP_Compact_Ledgetree_N
 	if ( node->is_terminal() == IVP_TRUE )
 	{
 		Vector tmp;
-		ivp.SetLedge( node->get_compact_ledge() );
+		ivp.SetLedge( node->get_compact_ledge(), node->nLedgeIndex);
 		ivp.SupportMap( g_xneg, &tmp );
 		AddPointToBounds( tmp, *pMins, *pMaxs );
 		ivp.SupportMap( g_yneg, &tmp );
@@ -2401,7 +2539,7 @@ void TraceGetExtent_r( const IVP_Compact_Ledgetree_Node *node, CTraceIVP &ivp, c
 {
 	if ( node->is_terminal() == IVP_TRUE )
 	{
-		ivp.SetLedge( node->get_compact_ledge() );
+		ivp.SetLedge( node->get_compact_ledge(), node->nLedgeIndex);
 		Vector tmp;
 		ivp.SupportMap( dir, &tmp );
 		float newDot = DotProduct( tmp, dir );
@@ -2471,4 +2609,195 @@ CVisitHash::CVisitHash()
 {
 	m_vertVisitID = 1;
 	memset( m_vertVisit, 0, sizeof(m_vertVisit) );
+}
+
+//taken from P2ACE
+//-----------------------------------------------------------------------------
+// AABB Tree for axis-aligned collision traces
+//-----------------------------------------------------------------------------
+static const fltx4 Four_DistEpsilons = { DIST_EPSILON, DIST_EPSILON, DIST_EPSILON, DIST_EPSILON };
+
+static int GetLeafNodesList(const IVP_Compact_Ledgetree_Node** pNodes, const IVP_Compact_Ledgetree_Node* pRoot)
+{
+	const IVP_Compact_Ledgetree_Node* pList[512];
+	int nStackCount = 0;
+	int nLeafCount = 0;
+	const IVP_Compact_Ledgetree_Node* pNode = pRoot;
+	while (pNode)
+	{
+		if (pNode->is_terminal())
+		{
+			pNodes[nLeafCount++] = pNode;
+			if (!nStackCount)
+				return nLeafCount;
+			pNode = pList[--nStackCount];
+		}
+		else
+		{
+			pList[nStackCount++] = pNode->right_son();
+			pNode = pNode->left_son();
+		}
+	}
+	return nLeafCount;
+}
+
+static void GetAABBForLedge(fltx4& fl4MinsOut, fltx4& fl4MaxsOut, const IVP_Compact_Ledgetree_Node* pNode, CTraceIVP& ivp)
+{
+	if (!pNode->is_terminal())
+	{
+		DebuggerBreakIfDebugging();
+	}
+	ivp.SetLedge(pNode->get_compact_ledge(), pNode->nLedgeIndex);
+	VectorAligned tmp;
+	ivp.SupportMap(g_xneg, &tmp);
+	fltx4 fl4X = LoadAlignedSIMD(tmp.Base());
+	ivp.SupportMap(g_yneg, &tmp);
+	fltx4 fl4Y = LoadAlignedSIMD(tmp.Base());
+	ivp.SupportMap(g_zneg, &tmp);
+	fltx4 fl4Z = LoadAlignedSIMD(tmp.Base());
+	fl4MinsOut = SubSIMD(MinSIMD(MinSIMD(fl4X, fl4Y), fl4Z), Four_DistEpsilons);
+
+	ivp.SupportMap(g_xpos, &tmp);
+	fl4X = LoadAlignedSIMD(tmp.Base());
+	ivp.SupportMap(g_ypos, &tmp);
+	fl4Y = LoadAlignedSIMD(tmp.Base());
+	ivp.SupportMap(g_zpos, &tmp);
+	fl4Z = LoadAlignedSIMD(tmp.Base());
+	fl4MaxsOut = AddSIMD(MaxSIMD(MaxSIMD(fl4X, fl4Y), fl4Z), Four_DistEpsilons);
+}
+
+class CPhysCollideAABBTree : public CAlignedNewDelete<16>
+{
+public:
+	CPhysCollideAABBTree() : m_pBounds(NULL) {}
+	void Init(const CPhysCollide* pSurface);
+	~CPhysCollideAABBTree()
+	{
+		if (m_pBounds)
+		{
+			MemAlloc_FreeAligned(m_pBounds);
+		}
+	}
+	int NodeCount() const { return m_pNodes.Count(); }
+
+	fltx4 m_fl4Mins;
+	fltx4 m_fl4Maxs;
+	CUtlVector<const IVP_Compact_Ledgetree_Node*> m_pNodes;
+	fltx4* m_pBounds;
+};
+
+void CPhysCollideAABBTree::Init(const CPhysCollide* pSurface)
+{
+	const IVP_Compact_Ledgetree_Node* pNodes[512];
+	int nCount = GetLeafNodesList(pNodes, pSurface->GetCompactSurface()->get_compact_ledge_tree_root());
+	m_pBounds = (fltx4*)MemAlloc_AllocAligned(sizeof(fltx4) * 2 * nCount, 16);
+	m_pNodes.SetCount(nCount);
+	CTraceIVP ivp(pSurface, vec3_origin, vec3_angle);
+	for (int i = 0; i < nCount; i++)
+	{
+		m_pNodes[i] = pNodes[i];
+		GetAABBForLedge(m_pBounds[i * 2 + 0], m_pBounds[i * 2 + 1], pNodes[i], ivp);
+	}
+	fltx4 fl4Mins = m_pBounds[0];
+	fltx4 fl4Maxs = m_pBounds[1];
+	for (int i = 1; i < nCount; i++)
+	{
+		fl4Mins = MinSIMD(fl4Mins, m_pBounds[i * 2 + 0]);
+		fl4Maxs = MaxSIMD(fl4Maxs, m_pBounds[i * 2 + 1]);
+	}
+	m_fl4Mins = fl4Mins;
+	m_fl4Maxs = fl4Maxs;
+}
+
+CPhysCollideAABBTree* Trace_CreateAABBTree(const CPhysCollide* pSurface)
+{
+	if (!pSurface || !pSurface->GetCompactSurface())
+		return NULL;
+
+	CPhysCollideAABBTree* pTree = new CPhysCollideAABBTree;
+	pTree->Init(pSurface);
+	return pTree;
+}
+
+void Trace_DestroyAABBTree(CPhysCollideAABBTree* pTree)
+{
+	delete pTree;
+}
+
+class CTraceSolverAABBTree : public CTraceSolver
+{
+public:
+	CTraceSolverAABBTree(trace_t* ptr, const Ray_t& raySrc, CTraceIVP* pObstacle, CTraceRay& rayIn, CTraceAABB& boxIn, const CPhysCollideAABBTree* pTree, const Vector& axis);
+	virtual void DoSweep(void);
+
+	bool m_bDidTrace;
+	CTraceIVP* m_pObstacleIVP;
+	CTraceRay& m_TraceRay;
+	CTraceAABB& m_bbox;
+	Ray_t m_raySrc;
+	const CPhysCollideAABBTree* m_pTree;
+
+private:
+	CTraceSolverAABBTree(const CTraceSolverAABBTree&); // no implementation, quells compiler warning
+	CTraceSolverAABBTree& operator=(const CTraceSolverAABBTree&);
+};
+
+CTraceSolverAABBTree::CTraceSolverAABBTree(trace_t* ptr, const Ray_t& raySrc, CTraceIVP* pObstacle, CTraceRay& rayIn, CTraceAABB& boxIn, const CPhysCollideAABBTree* pTree, const Vector& axis)
+	: CTraceSolver(ptr, &boxIn, &rayIn, pObstacle, axis), m_pObstacleIVP(pObstacle), m_TraceRay(rayIn), m_bbox(boxIn), m_raySrc(raySrc), m_pTree(pTree)
+{
+	m_bDidTrace = false;
+}
+
+void CTraceSolverAABBTree::DoSweep(void)
+{
+	int nCount = m_pTree->NodeCount();
+	for (int i = 0; i < nCount; i++)
+	{
+		if (IsBoxIntersectingRay(m_pTree->m_pBounds[i * 2], m_pTree->m_pBounds[i * 2 + 1], m_raySrc, Four_Zeros))
+		{
+			m_bDidTrace = true;
+			CM_ClearTrace(&m_trace);
+			const IVP_Compact_Ledgetree_Node* pNode = m_pTree->m_pNodes[i];
+			m_pObstacleIVP->SetLedge(pNode->get_compact_ledge(), pNode->nLedgeIndex);
+			if (SweepSingleConvex())
+			{
+				if (m_traceLength < m_totalTraceLength)
+				{
+					m_pTotalTrace->plane.normal = m_trace.plane.normal;
+					m_pTotalTrace->startsolid = m_trace.startsolid;
+					m_pTotalTrace->allsolid = m_trace.allsolid;
+					m_totalTraceLength = m_traceLength;
+					m_pTotalTrace->fraction = m_traceLength * m_ray->m_ooBaseLength;
+					m_pTotalTrace->contents = MASK_SOLID;
+					float testFraction = (m_traceLength + m_epsilon * 2) * m_ray->m_ooBaseLength;
+					if (testFraction < 1.0f)
+					{
+						m_raySrc.m_Delta = m_ray->m_delta * testFraction;
+						m_ray->Reset(testFraction);
+					}
+				}
+			}
+		}
+	}
+}
+
+bool CPhysicsTrace::SweepBoxAxisAlignedIVP(const Ray_t& raySrc, const CPhysCollide* pSurface, const CPhysCollideAABBTree* pTree, trace_t* ptr)
+{
+	CM_ClearTrace(ptr);
+	if (!IsBoxIntersectingRay(pTree->m_fl4Mins, pTree->m_fl4Maxs, raySrc))
+		return false;
+
+	CTraceIVP ivp(pSurface, vec3_origin, vec3_angle);
+	CTraceAABB box(-raySrc.m_Extents, raySrc.m_Extents, raySrc.m_IsRay);
+	CTraceRay rayIVP(raySrc);
+	CTraceSolverAABBTree solver(ptr, raySrc, &ivp, rayIVP, box, pTree, raySrc.m_Start);
+	solver.DoSweep();
+
+	VectorAdd(raySrc.m_Start, raySrc.m_StartOffset, ptr->startpos);
+	VectorMA(ptr->startpos, ptr->fraction, raySrc.m_Delta, ptr->endpos);
+	if (ptr->DidHit())
+	{
+		ptr->plane.dist = DotProduct(ptr->endpos, ptr->plane.normal);
+	}
+	return solver.m_bDidTrace;
 }

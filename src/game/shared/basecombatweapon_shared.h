@@ -435,6 +435,8 @@ public:
 #else
 	int GetSlot(void) const;
 	int GetPosition(void) const;
+	const CHudTexture* GetSpriteInactive() const;
+	const CHudTexture* GetSpriteActive() const;
 #endif
 	virtual char const		*GetPrintName( void ) const;
 	virtual char const		*GetShootSound( int iIndex ) const;

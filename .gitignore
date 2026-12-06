@@ -204,3 +204,6 @@ $RECYCLE.BIN/
 src_old/
 game/platform/
 */voice_ban.dt
+src/VPhysics-Box3D/build
+src/VPhysics-Box3D/build-x86
+#src/VPhysics-Box3D/external/Box3D

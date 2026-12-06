@@ -129,6 +129,8 @@
 #include "swarm/gameui/swarm/basemodpanel.h"
 #elif defined( CSTRIKE15 )
 #include "cstrike15/gameui/basepanel.h"
+#elif defined( HL2_CLIENT_DLL )
+#include "hl2/gameui/basepanel.h"
 #else
 #error "GAMEUI_EMBEDDED"
 #endif
@@ -232,6 +234,10 @@ extern void ProcessPortalTeleportations( void );
 #ifdef CSTRIKE15
 #include "cs_gamerules.h"
 #include "c_cs_player.h"
+#endif
+
+#ifdef USE_BLOBULATOR
+#include "blobulator/iblob_renderer.h"
 #endif
 
 #include "gameui_interface.h"
@@ -4449,7 +4455,7 @@ void CHLClient::DetermineSubscriptionKvToAdvertise( KeyValues *pSettings, const 
 {
 	/* Removed for partner depot */
 }
-
+#ifndef NO_STEAM
 class CHLClientAutoRichPresenceUpdateOnConnect
 {
 public:
@@ -4460,7 +4466,7 @@ public:
 		( void ) clientdll->GetRichPresenceStatusString();
 	}
 };
-
+#endif
 char const * CHLClient::GetRichPresenceStatusString()
 {
 #ifdef CSTRIKE15
@@ -5081,7 +5087,7 @@ static void OnGlobalChatCommandDuringPlayback(char const *szString)
 	}
 	if (!*pszStart)
 		return;
-
+#ifndef NO_STEAM
 	static const CSteamID s_mysteamid(steamapicontext->SteamUser()->GetSteamID());
 
 #ifdef PANORAMA_ENABLE
@@ -5094,6 +5100,7 @@ static void OnGlobalChatCommandDuringPlayback(char const *szString)
 			((CCSGO_HudVoiceStatus *)pElement)->PushGlobalNotice( pszStart, s_mysteamid.GetAccountID() );
 		}
 	}
+#endif
 #endif
 }
 

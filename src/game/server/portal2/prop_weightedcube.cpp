@@ -31,7 +31,7 @@ ConVar reflector_cube_disabled_use_touch_check( "reflector_cube_disabled_use_tou
 ConVar sv_portal2_pickup_hint_range( "sv_portal2_pickup_hint_range", "350.0", FCVAR_NONE );
 
 // FIXME: Bring this back for DLC2
-//extern ConVar sv_schrodinger_laser_world_aligned;
+extern ConVar sv_schrodinger_laser_world_aligned;
 
 //Standard cube skins
 enum StandardCubeSkinType_t
@@ -527,10 +527,10 @@ void CPropWeightedCube::ConvertOldSkins( void )
 void CPropWeightedCube::SetCubeType( void )
 {
 	// FIXME: Remove for DLC2
-	if ( m_nCubeType == CUBE_SCHRODINGER )
-	{
-	 	m_nCubeType = CUBE_REFLECTIVE;
-	}
+	//if ( m_nCubeType == CUBE_SCHRODINGER )
+	//{
+	// 	m_nCubeType = CUBE_REFLECTIVE;
+	//}
 	
 	switch( m_nCubeType )
 	{
@@ -1075,7 +1075,7 @@ void CPropWeightedCube::OnPhysGunDrop( CBasePlayer *pPhysGunUser, PhysGunDrop_t 
 //-----------------------------------------------------------------------------
 bool CPropWeightedCube::HasPreferredCarryAnglesForPlayer( CBasePlayer *pPlayer )
 {
-	return ( m_nCubeType == CUBE_REFLECTIVE ) || ( /*FIXME: Bring back for DLC2 !sv_schrodinger_laser_world_aligned.GetBool() && */ m_nCubeType == CUBE_SCHRODINGER && m_hLaser.Get() );
+	return ( m_nCubeType == CUBE_REFLECTIVE ) || ( !sv_schrodinger_laser_world_aligned.GetBool() && m_nCubeType == CUBE_SCHRODINGER && m_hLaser.Get() );
 }
 
 //-----------------------------------------------------------------------------
@@ -1575,7 +1575,6 @@ static ConCommand ent_create_portal_companion_cube("ent_create_portal_companion_
 static ConCommand ent_create_portal_weighted_cube("ent_create_portal_weighted_cube", CC_Create_PortalWeightedCube, "Creates a standard cube where the player is looking.", FCVAR_GAMEDLL | FCVAR_CHEAT);
 static ConCommand ent_create_portal_weighted_sphere("ent_create_portal_weighted_sphere", CC_Create_PortalWeightedSphere, "Creates a weighted sphere where the player is looking.", FCVAR_GAMEDLL | FCVAR_CHEAT);
 static ConCommand ent_create_portal_weighted_antique("ent_create_portal_weighted_antique", CC_Create_PortalWeightedAntique, "Creates an antique cube where the player is looking.", FCVAR_GAMEDLL | FCVAR_CHEAT);
-// FIXME: Bring this back for DLC2
-//static ConCommand ent_create_portal_weighted_schrodinger("ent_create_portal_weighted_schrodinger", CC_Create_PortalWeightedSchrodinger, "Creates an Schrodinger cube where the player is looking.", FCVAR_GAMEDLL | FCVAR_CHEAT);
+static ConCommand ent_create_portal_weighted_schrodinger("ent_create_portal_weighted_schrodinger", CC_Create_PortalWeightedSchrodinger, "Creates an Schrodinger cube where the player is looking.", FCVAR_GAMEDLL | FCVAR_CHEAT);
 
 #endif // CLIENT_DLL

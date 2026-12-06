@@ -52,6 +52,8 @@
 #include "swarm/gameui/swarm/basemodpanel.h"
 #elif defined( CSTRIKE15 )
 #include "gameui/basemodpanel.h"
+#elif defined( HL2_CLIENT_DLL )
+#include "gameui/basemodpanel.h"
 #else
 #error "GAMEUI_EMBEDDED"
 #endif

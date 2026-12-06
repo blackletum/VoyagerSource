@@ -40,7 +40,7 @@ public:
 	virtual bool ShouldDraw( void );
 
 	// Handler for our message
-	void MsgFunc_Damage( bf_read &msg );
+	bool MsgFunc_Damage( const CUsrMsg_Damage &msg );
 
 private:
 	virtual void Paint();
@@ -66,6 +66,7 @@ private:
 	void GetDamagePosition( const Vector &vecDelta, float *flRotation );
 
 	CMaterialReference m_WhiteAdditiveMaterial;
+	CUserMessageBinder m_UMCMsgDamage;
 };
 
 DECLARE_HUDELEMENT( CHudDamageIndicator );
@@ -327,37 +328,37 @@ void CHudDamageIndicator::Paint()
 //-----------------------------------------------------------------------------
 // Purpose: Message handler for Damage message
 //-----------------------------------------------------------------------------
-void CHudDamageIndicator::MsgFunc_Damage( bf_read &msg )
+bool CHudDamageIndicator::MsgFunc_Damage(const CUsrMsg_Damage& msg)
 {
 	ASSERT_LOCAL_PLAYER_RESOLVABLE();
 	int nSlot = GET_ACTIVE_SPLITSCREEN_SLOT();
 
-	int armor = msg.ReadByte();	// armor
-	int damageTaken = msg.ReadByte();	// health
-	long bitsDamage = msg.ReadLong(); // damage bits
+	int armor = msg.armor();	// armor
+	int damageTaken = msg.damagetaken();	// health
+	long bitsDamage = msg.bitsdamage(); // damage bits
 
 	Vector vecFrom;
 
-	vecFrom.x = msg.ReadFloat();
-	vecFrom.y = msg.ReadFloat();
-	vecFrom.z = msg.ReadFloat();
+	vecFrom.x = msg.damageoriginx();
+	vecFrom.y = msg.damageoriginy();
+	vecFrom.z = msg.damageoriginz();
 
 	C_BasePlayer *pPlayer = C_BasePlayer::GetLocalPlayer( nSlot );
 	if ( !pPlayer )
-		return;
+		return true;
 
 	// player has just died, just run the dead damage animation
 	if ( pPlayer->GetHealth() <= 0 )
 	{
 		GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "HudPlayerDeath" );
-		return;
+		return true;
 	}
 
 	// ignore damage without direction
 	// this should never happen, unless it's drowning damage, 
 	// or the player is forcibly killed, handled above
 	if ( vecFrom == vec3_origin && !(bitsDamage & DMG_DROWN))
-		return;
+		return true;
 
 	Vector vecDelta = (vecFrom - MainViewOrigin( nSlot ));
 	VectorNormalize( vecDelta );
@@ -405,6 +406,7 @@ void CHudDamageIndicator::MsgFunc_Damage( bf_read &msg )
 			GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( dmgAnim->name );
 		}
 	}
+	return true;
 }
 
 //-----------------------------------------------------------------------------

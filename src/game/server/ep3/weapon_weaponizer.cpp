@@ -6141,7 +6141,7 @@ WeaponizerMaterialTypes_t CWeaponWeaponizer::GetWeaponizerMaterialType( CBaseEnt
 	//	return WEAPONIZER_MATERIAL_TYPE_NONE;
 	//}
 
-	return (WeaponizerMaterialTypes_t)pEntity->GetWeaponizerMaterialType();
+	//return (WeaponizerMaterialTypes_t)pEntity->GetWeaponizerMaterialType(); theaperturecat
 
 	return WEAPONIZER_MATERIAL_TYPE_NONE;
 }

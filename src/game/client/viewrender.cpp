@@ -5440,6 +5440,7 @@ void CRendering3dView::ReleaseLists()
 		m_pWorldListInfo[ i ]   = NULL;
 	}
 #else
+	//DevMsg("Releasing Render Lists!!!"); theaperturecat we need to find why portals crash
 	SafeRelease( m_pWorldRenderList );
 
 	SafeRelease( m_pRenderables );
@@ -7465,9 +7466,16 @@ void CRendering3dView::DrawRecursivePortalViews( void )
 
 			//recreate drawlists (since I can't find an easy way to backup the originals)
 			{
+
 				SafeRelease( m_pWorldRenderList );
 				SafeRelease( m_pWorldListInfo );
+
 				BuildWorldRenderLists( ((m_DrawFlags & DF_DRAW_ENTITITES) != 0), m_pCustomVisibility ? m_pCustomVisibility->m_iForceViewLeaf : -1 );
+
+				//PruneWorldListInfo();//theaperturecat
+
+				//g_viewBuilder.FlushBuildWorldListJob(); // PruneWorldListInfo part of the BuildWorldList job
+				//g_viewBuilder.AddDependencyToWorldList();
 
 				AssertMsg( m_DrawFlags & DF_DRAW_ENTITITES, "It shouldn't be possible to get here if this wasn't set, needs special case investigation" );
 			}

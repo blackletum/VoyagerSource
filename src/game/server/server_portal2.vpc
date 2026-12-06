@@ -329,6 +329,9 @@ $Project "Server (Portal 2)"
 				$File	"portal2\paint_stream.cpp"
 				$File	"portal2\paint_sphere.h"
 				$File	"portal2\paint_sphere.cpp"
+
+				$File	"voyager\prop_paint_cannon.h"
+				$File	"voyager\prop_paint_cannon.cpp"
 				
 				$Folder	"Additional Public Header Files"
 				{

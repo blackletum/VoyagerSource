@@ -49,13 +49,15 @@ public:
 	virtual void VidInit( void );
 	virtual void Reset( void );
 	virtual void OnThink();
-			void MsgFunc_Damage( bf_read &msg );
+	bool MsgFunc_Damage( const CUsrMsg_Damage &msg );
 
 private:
 	// old variables
 	int		m_iHealth;
 	
 	int		m_bitsDamage;
+
+	CUserMessageBinder m_UMCMsgDamage;
 };	
 
 DECLARE_HUDELEMENT( CHudHealth );
@@ -144,19 +146,18 @@ void CHudHealth::OnThink()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CHudHealth::MsgFunc_Damage( bf_read &msg )
+bool CHudHealth::MsgFunc_Damage(const CUsrMsg_Damage& msg)
 {
-
-	int armor = msg.ReadByte();	// armor
-	int damageTaken = msg.ReadByte();	// health
-	long bitsDamage = msg.ReadLong(); // damage bits
+	int armor = msg.armor();	// armor
+	int damageTaken = msg.damagetaken();	// health
+	long bitsDamage = msg.bitsdamage(); // damage bits
 	bitsDamage; // variable still sent but not used
 
 	Vector vecFrom;
 
-	vecFrom.x = msg.ReadBitCoord();
-	vecFrom.y = msg.ReadBitCoord();
-	vecFrom.z = msg.ReadBitCoord();
+	vecFrom.x = msg.damageoriginx();
+	vecFrom.y = msg.damageoriginy();
+	vecFrom.z = msg.damageoriginz();
 
 	// Actually took damage?
 	if ( damageTaken > 0 || armor > 0 )
@@ -167,4 +168,5 @@ void CHudHealth::MsgFunc_Damage( bf_read &msg )
 			GetClientMode()->GetViewportAnimationController()->StartAnimationSequence("HealthDamageTaken");
 		}
 	}
+	return true;
 }

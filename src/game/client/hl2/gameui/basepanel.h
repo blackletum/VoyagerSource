@@ -155,6 +155,23 @@ public:
 	CAsyncJobContext *m_pAsyncJob;
 	void ExecuteAsync( CAsyncJobContext *pAsync );
 
+#ifdef BASEPANEL_LEGACY_SOURCE1//theaperturecat
+
+	static CBaseModPanel* m_CFactoryBasePanel;
+
+	//=============================================================================
+	static CBaseModPanel& CBaseModPanel::GetSingleton()
+	{
+		return *m_CFactoryBasePanel;
+	}
+
+	//=============================================================================
+	static CBaseModPanel* CBaseModPanel::GetSingletonPtr()
+	{
+		m_CFactoryBasePanel = new CBaseModPanel("CBaseModPanel");
+		return m_CFactoryBasePanel;
+	}
+#endif
 
 public:
 	// notifications

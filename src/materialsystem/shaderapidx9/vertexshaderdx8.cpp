@@ -3248,9 +3248,12 @@ bool CShaderManager::LoadAndCreateShaders( ShaderLookup_t &lookup, bool bVertexS
 		hFile = OpenFileAndLoadHeader( filename, pHeader );
 		if ( hFile == FILESYSTEM_INVALID_HANDLE )
 		{
-			// next, try the fxc dir
-			Q_snprintf( filename, MAX_PATH, "shaders\\fxc\\%s" SHADER_FNAME_EXTENSION, pName );
-			hFile = OpenFileAndLoadHeader( filename, pHeader );
+			if (strcmp("lightmappedgeneric_ps30",pName) != 0)
+			{
+				// next, try the fxc dir
+				Q_snprintf(filename, MAX_PATH, "shaders\\fxc\\%s" SHADER_FNAME_EXTENSION, pName);
+				hFile = OpenFileAndLoadHeader(filename, pHeader);
+			}
 #ifdef DYNAMIC_SHADER_COMPILE
 			lookup.m_nVcsCrc32 = pHeader->m_nSourceCRC32;
 			// See if the CRC in the VCS file matches the source.  If so, load from there rather than compiling dynamically.
@@ -3987,9 +3990,12 @@ PixelShader_t CShaderManager::CreatePixelShader( const char *pFileName, int nSta
 	shader = m_PixelShaderDict.Find( lookup );
 	if ( shader == m_PixelShaderDict.InvalidIndex() )
 	{
+		//if (strcmp("lightmappedgeneric_ps30", pFileName) == 0)
+		//	__debugbreak();
 		shader = m_PixelShaderDict.AddToTail( lookup );
 		if ( !LoadAndCreateShaders( m_PixelShaderDict[shader], false, debugLabel ) )
 		{
+
 			return INVALID_SHADER;
 		}
 	}

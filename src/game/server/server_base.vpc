@@ -63,6 +63,7 @@ $Configuration
 	{
 		$AdditionalDependencies			"$BASE winmm.lib" [$WINDOWS]
 		$SystemLibraries                                                        "iconv" [$OSXALL]
+		$AdditionalDependencies			"$BASE ws2_32.lib" [$WINDOWS]
 	}
 }
 

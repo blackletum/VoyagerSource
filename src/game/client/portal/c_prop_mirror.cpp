@@ -613,6 +613,15 @@ void C_Prop_Mirror::RenderPortalViewToBackBuffer( CViewRender *pViewRender, cons
 
 			//DRAW!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 			ViewDrawScene_PortalStencil( pViewRender, portalView, &customVisibility );
+			//theaperturecat
+			/*				g_viewBuilder.Init();
+
+				g_viewBuilder.SetPassFlags(PASS_BUILDLISTS | PASS_DRAWLISTS);
+
+				PIXEVENT(pRenderContext, "PortalRender");
+				ViewDrawScene_PortalStencil(pViewRender, portalView, &customVisibility);
+
+				g_viewBuilder.Purge();*/
 
 			SetViewEntranceAndExitPortals( pRenderingViewForPortalBackup, pRenderingViewExitPortalBackup );
 

@@ -21,6 +21,7 @@
 #include "hk_mopp/ivp_compact_mopp.hxx"
 #include "ivp_surbuild_polygon_convex.hxx"
 #include "ivp_templates_intern.hxx"
+#include "ivp_i_fpoint_vhash.hxx"
 
 #include "cmodel.h"
 #include "physics_trace.h"
@@ -279,6 +280,12 @@ public:
 
 	const IVP_Compact_Surface		*GetCompactSurface() const { return m_pCompactSurface; }
 	virtual const collidemap_t *GetCollideMap() const { return m_pCollideMap; }
+	virtual const CPhysCollideAABBTree* GetAABBTree() const { return m_pAABBTree; }
+	void SetAABBTree(CPhysCollideAABBTree* newcollide) { m_pAABBTree = newcollide; }
+
+	virtual float GetSphereRadius() const { return ConvertDistanceToHL(m_pCompactSurface->upper_limit_radius); }
+
+	virtual CPhysCollideCompactSurface* DuplicateAndScale(float flScale) const;
 
 private:
 
@@ -299,6 +306,7 @@ private:
 	IVP_Compact_Surface		*m_pCompactSurface;
 	Vector					m_orthoAreas;
 	collidemap_t			*m_pCollideMap;
+	CPhysCollideAABBTree* m_pAABBTree;
 };
 
 
@@ -472,6 +480,7 @@ void CPhysCollideCompactSurface::Init( const char *pBuffer, unsigned int size, i
 	m_pCompactSurface->dummy[0] = index;
 	m_orthoAreas.Init(1,1,1);
 	InitCollideMap();
+	m_pAABBTree = NULL;
 }
 
 CPhysCollideCompactSurface::CPhysCollideCompactSurface( const char *pBuffer, unsigned int size, int index, bool swap )
@@ -491,6 +500,7 @@ CPhysCollideCompactSurface::CPhysCollideCompactSurface( IVP_Compact_Surface *pSu
 	m_pCompactSurface->dummy[0] = 0;
 	m_orthoAreas.Init(1,1,1);
 	InitCollideMap();
+	m_pAABBTree = NULL;
 }
 
 CPhysCollideCompactSurface::~CPhysCollideCompactSurface()
@@ -500,6 +510,7 @@ CPhysCollideCompactSurface::~CPhysCollideCompactSurface()
 	{
 		free(m_pCollideMap);
 	}
+	Trace_DestroyAABBTree(m_pAABBTree);
 }
 
 IVP_SurfaceManager *CPhysCollideCompactSurface::CreateSurfaceManager( short &collideType ) const
@@ -1206,6 +1217,10 @@ CPhysCollide *CPhysicsCollision::ConvertConvexToCollideParams( CPhysConvex **pCo
 		{
 			pCollide->ComputeOrthographicAreas( convertParams.dragAreaEpsilon );
 		}
+		if (convertParams.bBuildAABBTree)
+		{
+			((CPhysCollideCompactSurface*)pCollide)->SetAABBTree(Trace_CreateAABBTree(pCollide));
+		}
 
 		END_IVP_ALLOCATION();
 		return pCollide;
@@ -1756,14 +1771,44 @@ void CPhysicsCollision::VCollideFreeUserData(vcollide_t* pVCollide)
 		pVCollide->pUserData = nullptr;
 	}
 }
+
 void CPhysicsCollision::VCollideCheck(vcollide_t* pVCollide, const char* pName)
 {
-	Warning("LWSS did not implement CPhysicsCollision::VCollideCheck()!\n");
+	for (int i = 0; i < pVCollide->solidCount; i++)
+	{
+		const collidemap_t* pMap = pVCollide->solids[i]->GetCollideMap();
+		bool bOptimal = false;
+		if (pMap)
+		{
+			int spanCount = 0;
+			for (int j = 0; j < pMap->leafCount; j++)
+			{
+				if (pMap->leafmap[j].HasSpans())
+				{
+					spanCount++;
+				}
+			}
+			if (spanCount == pMap->leafCount)
+			{
+				bOptimal = true;
+			}
+		}
+		if (!bOptimal)
+		{
+			Warning("PERFORMANCE (%s): Collision model will not support the fastest tracing code\n", pName);
+		}
+	}
 }
+
 bool CPhysicsCollision::TraceBoxAA(const Ray_t& ray, const CPhysCollide* pCollide, trace_t* ptr)
 {
-	Warning("LWSS did not implement CPhysicsCollision::TraceBoxAA - it's only used in Portal!\n");
-	return false;
+	const CPhysCollideAABBTree* pTree = pCollide->GetAABBTree();
+	if (pTree)
+	{
+		return m_traceapi.SweepBoxAxisAlignedIVP(ray, pCollide, pTree, ptr);
+	}
+	m_traceapi.SweepBoxIVP(ray, MASK_ALL, NULL, pCollide, vec3_origin, vec3_angle, ptr);
+	return true;
 }
 
 void CPhysicsCollision::CollideGetMassCenter( CPhysCollide *pCollide, Vector *pOutMassCenter )
@@ -1992,5 +2037,70 @@ void TestCubeVolume( void )
 
 void CPhysicsCollision::DuplicateAndScale(vcollide_t* pOut, const vcollide_t* pIn, float flScale)
 {
-	Warning("DuplicateAndScale is not implemented!!!\n");
+	unsigned short newsz = pIn->descSize != 0 ? pIn->descSize : strnlen(pIn->pKeyValues, (unsigned short)-1);
+	pOut->descSize = newsz;
+	char* newkv = (char*)malloc(newsz);
+	memcpy(newkv, pIn->pKeyValues, newsz);
+	pOut->pKeyValues = newkv;
+	if (!pIn->solidCount)
+		return;
+	pOut->solidCount = pIn->solidCount;
+	pOut->solids = (CPhysCollide**)malloc(pOut->solidCount * sizeof(CPhysCollide*));
+	for (unsigned short i = 0; i < pOut->solidCount; i++)
+	{
+		pOut->solids[i] = pIn->solids[i]->DuplicateAndScale(flScale);
+	}
+}
+
+CPhysCollideCompactSurface* CPhysCollideCompactSurface::DuplicateAndScale(float flScale) const
+{
+	IVP_U_BigVector<IVP_Compact_Ledge> ledgevec;
+	IVP_SurfaceManager_Polygon surman(m_pCompactSurface);
+	IVP_SurfaceBuilder_Ledge_Soup ledgesoupbuilder;
+
+	surman.get_all_terminal_ledges(&ledgevec);
+
+	if (ledgevec.n_elems > 0)
+	{
+		for (int i = 0; i < ledgevec.n_elems; i++)
+		{
+			IVP_Compact_Ledge* newledge = ledgevec.element_at(i)->clone();
+			IVP_Compact_Poly_Point* srcpoints = newledge->get_point_array();
+			if (newledge)
+			{
+				IVP_I_FPoint_VHash points_hash = IVP_I_FPoint_VHash(0x100);
+				int ntriangles = newledge->get_n_triangles();
+				if (ntriangles > 0)
+				{
+					IVP_Compact_Triangle* tri = newledge->get_first_triangle();
+					for (int j = 0; j < ntriangles; j++)
+					{
+						IVP_Compact_Edge* edge = tri[j].get_edge(0);
+						// work our way down from the triangle to its points then mult by flscale
+						for (int k = 0; k < 3; k++)
+						{
+							int idx = edge->get_start_point_index();
+							IVP_Compact_Poly_Point* inpoints = &srcpoints[idx];
+							if (points_hash.find_point(inpoints) == NULL)
+							{
+								inpoints->mult(flScale);
+								points_hash.add_point(inpoints);
+							}
+							edge = edge->get_next();
+						}
+					}
+				}
+				ledgesoupbuilder.insert_ledge(newledge);
+			}
+		}
+	}
+	IVP_Template_Surbuild_LedgeSoup templ;
+	templ.free_input_compact_ledges = IVP_FALSE;
+	IVP_Compact_Surface* outsurf = ledgesoupbuilder.compile(&templ);
+	if (!outsurf)
+	{
+		Warning("CPhysCollideCompactSurface::DuplicateAndScale FAILED to generate surface.\n");
+		return NULL;
+	}
+	return new CPhysCollideCompactSurface(outsurf);
 }

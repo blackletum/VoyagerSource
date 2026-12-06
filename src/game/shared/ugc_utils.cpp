@@ -967,6 +967,38 @@ UGCFileRequestStatus_t CUGCFileRequest::ThrowError( const char *lpszFormat, ... 
 	return m_UGCStatus;
 }
 
+
+//-----------------------------------------------------------------------------
+// Purpose: Get the local file name on disk, accounting for target directories and filenames
+//-----------------------------------------------------------------------------
+void CUGCFileRequest::GetLocalFileName(char* pDest, size_t strSize)
+{
+	if (m_szTargetDirectory[0] == '\0')
+	{
+		V_strncpy(pDest, GetFilename(), strSize);
+	}
+	else
+	{
+		V_snprintf(pDest, strSize, "%s/%s", m_szTargetDirectory, GetFilename());
+	}
+}
+
+//-----------------------------------------------------------------------------
+// Purpose: Get the local directory on disk, accounting for target directories
+//-----------------------------------------------------------------------------
+void CUGCFileRequest::GetLocalDirectory(char* pDest, size_t strSize)
+{
+	if (m_szTargetDirectory[0] == '\0')
+	{
+		V_strncpy(pDest, "\0", strSize);
+	}
+	else
+	{
+		V_strncpy(pDest, m_szTargetDirectory, strSize);
+	}
+}
+
+
 #endif // !NO_STEAM
 
 //-----------------------------------------------------------------------------
@@ -1062,34 +1094,4 @@ bool UGCUtil_IsOfficialMap( PublishedFileId_t id )
 {
 	/** Removed for partner depot **/
 	return false;
-}
-
-//-----------------------------------------------------------------------------
-// Purpose: Get the local file name on disk, accounting for target directories and filenames
-//-----------------------------------------------------------------------------
-void CUGCFileRequest::GetLocalFileName( char *pDest, size_t strSize )
-{
-	if ( m_szTargetDirectory[0] == '\0' )
-	{
-		V_strncpy( pDest, GetFilename(), strSize );
-	}
-	else
-	{
-		V_snprintf( pDest, strSize, "%s/%s", m_szTargetDirectory, GetFilename() );
-	}
-}
-
-//-----------------------------------------------------------------------------
-// Purpose: Get the local directory on disk, accounting for target directories
-//-----------------------------------------------------------------------------
-void CUGCFileRequest::GetLocalDirectory( char *pDest, size_t strSize )
-{
-	if ( m_szTargetDirectory[0] == '\0' )
-	{
-		V_strncpy( pDest, "\0", strSize );
-	}
-	else
-	{
-		V_strncpy( pDest, m_szTargetDirectory, strSize );
-	}
 }

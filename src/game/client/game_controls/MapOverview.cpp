@@ -16,7 +16,7 @@
 #include <game/client/iviewport.h>
 #include <igameresources.h>
 #include "gamevars_shared.h"
-#include "spectatorgui.h"
+//#include "spectatorgui.h"
 #include "c_playerresource.h"
 #include "view.h"
 
@@ -1092,6 +1092,7 @@ bool CMapOverview::ShouldDraw( void )
 
 void CMapOverview::UpdateSizeAndPosition()
 {
+#if 0//theaperturecat
 	if ( g_pSpectatorGUI && g_pSpectatorGUI->IsVisible() )
 	{
 		int iScreenWide, iScreenTall;
@@ -1110,6 +1111,7 @@ void CMapOverview::UpdateSizeAndPosition()
 
         SetBounds( x,y,w,MIN(h,iScreenTall) );
 	}
+#endif
 }
 
 void CMapOverview::SetCenter(const Vector2D &mappos)

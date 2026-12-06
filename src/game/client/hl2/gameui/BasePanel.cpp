@@ -68,7 +68,7 @@ using namespace vgui;
 #include "ixboxsystem.h"
 #include "optionssubaudio.h"
 #if defined( _X360 )
-#include "../common/xlast_csgo/csgo.spa.h"
+//#include "../common/xlast_csgo/csgo.spa.h"
 #endif
 #include "iachievementmgr.h"
 #include "customtabexplanationdialog.h"
@@ -94,14 +94,17 @@ using namespace vgui;
 #include "steam/steam_api.h"
 #include "byteswap.h"
 #include "cdll_client_int.h"
-#include "gametypes.h"
+
 
 #include "game/client/IGameClientExports.h"
 
 #include "VGuiMatSurface/IMatSystemSurface.h"
 
 #include "cbase.h"
+#ifdef CSTRIKE15
+#include "gametypes.h"
 #include "cs_shareddefs.h"
+#endif
 
 //#include "itempickup_scaleform.h"
 //#include "components/scaleformcomponent_imagecachehelper.h"
@@ -522,12 +525,18 @@ static CBackgroundMenuButton* CreateMenuButton( CBaseModPanel *parent, const cha
 
 bool g_bIsCreatingNewGameMenuForPreFetching = false;
 
+#ifdef BASEPANEL_LEGACY_SOURCE1//theaperturecat
+CBaseModPanel* CBaseModPanel::m_CFactoryBasePanel = NULL;
+#endif
 
 //-----------------------------------------------------------------------------
 // Purpose: Constructor
 //-----------------------------------------------------------------------------
 CBaseModPanel::CBaseModPanel( const char *panelName ) : Panel(NULL, panelName )
 {	
+#ifdef BASEPANEL_LEGACY_SOURCE1//theaperturecat
+	m_CFactoryBasePanel = this;
+#endif
 	g_pBasePanel = this;
 	m_bLevelLoading = false;
 	m_eBackgroundState = BACKGROUND_INITIAL;
@@ -767,6 +776,10 @@ void CBaseModPanel::ArmFirstMenuItem( void )
 CBaseModPanel::~CBaseModPanel()
 {
 	g_pBasePanel = NULL;
+#ifdef BASEPANEL_LEGACY_SOURCE1//theaperturecat
+	m_CFactoryBasePanel = NULL;
+#endif
+
 }
 
 static char *g_rgValidCommands[] =
@@ -5818,6 +5831,13 @@ CON_COMMAND( hide_main_menu, "Hide the main menu" )
 	BasePanel()->ShowMainMenu( false );
 }
 #endif // !defined( CSTRIKE15 )
+
+#ifdef BASEPANEL_LEGACY_SOURCE1//theaperturecat
+inline CBaseModPanel* BasePanel() { return &CBaseModPanel::GetSingleton(); }
+CBaseModPanel* BasePanelSingleton() { 
+	return CBaseModPanel::GetSingletonPtr(); 
+}; // Constructs if not built yet
+#endif
 
 //Removed because these were used as an exploit to get to old VGUI panels and configure video options. Not relevant for end users anyways.
 // -----------------------------------------------------------------------------

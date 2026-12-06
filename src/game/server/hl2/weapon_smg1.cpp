@@ -364,12 +364,12 @@ void CWeaponSMG1::SecondaryAttack( void )
 		QAngle anglesTemp;
 		Vector vAim = pPlayer->GetAutoaimVector(AUTOAIM_5DEGREES);
 		VectorAngles(vAim, anglesTemp);
-		AngleVectors( anglesTemp + pPlayer->GetPunchAngle(), &vecThrow );
+		AngleVectors( anglesTemp + pPlayer->GetViewPunchAngle(), &vecThrow );
 		// TrackIR
 	}
 	else
 	{
-		AngleVectors( pPlayer->EyeAngles() + pPlayer->GetPunchAngle(), &vecThrow );
+		AngleVectors( pPlayer->EyeAngles() + pPlayer->GetViewPunchAngle(), &vecThrow );
 	}
 	
 	VectorScale( vecThrow, 1000.0f, vecThrow );

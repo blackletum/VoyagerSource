@@ -85,10 +85,11 @@ private:
 };
 
 DECLARE_HUDELEMENT_DEPTH( CHudBlood, 49 );
+#if 0//theaperturecat
 DECLARE_HUD_MESSAGE( CHudBlood, Splatter );
 DECLARE_HUD_MESSAGE( CHudBlood, AcidSplash );
 DECLARE_HUD_MESSAGE( CHudBlood, SplatterClear );
-
+#endif
 using namespace vgui;
 
 //-----------------------------------------------------------------------------
@@ -116,9 +117,11 @@ CHudBlood::CHudBlood( const char *pElementName ) : CHudElement(pElementName), Ba
 //-----------------------------------------------------------------------------
 void CHudBlood::Init( void )
 {
-	HOOK_HUD_MESSAGE( CHudBlood, Splatter );
+#if 0//theaperturecat
+	HOOK_HUD_MESSAGE(CHudBlood, Splatter);
 	HOOK_HUD_MESSAGE( CHudBlood, AcidSplash );
 	HOOK_HUD_MESSAGE( CHudBlood, SplatterClear );
+#endif
 }
 
 //-----------------------------------------------------------------------------

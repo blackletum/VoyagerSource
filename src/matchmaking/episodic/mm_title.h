@@ -61,6 +61,10 @@ public:
 	// Start up a listen server with the given settings
 	virtual bool StartServerMap( KeyValues *pSettings );
 
+	virtual TitleDlcDescription_t const* DescribeTitleDlcs() { return NULL; };
+	virtual void RunFrame() {};
+	virtual uint64 GetTitleSettingsFlags() { return 0; };
+
 	// Methods of IMatchEventsSink
 public:
 	virtual void OnEvent( KeyValues *pEvent );

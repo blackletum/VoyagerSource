@@ -43,6 +43,8 @@ public:
 	void SetParent( int parent );
 
 	static void OnCmdCondump();
+
+	virtual void Shutdown(void) {};
 private:
 
 	bool m_bInitialized;

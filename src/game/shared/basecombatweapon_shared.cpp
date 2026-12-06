@@ -1318,6 +1318,16 @@ int CBaseCombatWeapon::GetSlot(void) const
 {
 	return GetWpnData().iSlot;
 }
+
+const CHudTexture* CBaseCombatWeapon::GetSpriteInactive() const
+{
+	return GetWpnData().iconInactive;
+}
+const CHudTexture* CBaseCombatWeapon::GetSpriteActive() const
+{
+	return GetWpnData().iconActive;
+}
+
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------

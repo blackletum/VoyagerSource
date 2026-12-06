@@ -444,7 +444,7 @@ void Sys_Error_Internal( bool bMinidump, const char *error, va_list argsList )
 	BuildMinidumpComment( text );
 	g_bUpdateMinidumpComment = false;
 #endif
-
+#ifndef NO_STEAM
 	if ( bMinidump && !Plat_IsInDebugSession() && !CommandLine()->FindParm( "-nominidumps") )
 	{
 #ifdef WIN32
@@ -464,11 +464,13 @@ void Sys_Error_Internal( bool bMinidump, const char *error, va_list argsList )
 		}
 		// Write the minidump from inside the filter (GetExceptionInformation() is only 
 		// valid in the filter)
+
 		__except ( SteamAPI_WriteMiniDump( 0, GetExceptionInformation(), build_number() ), EXCEPTION_EXECUTE_HANDLER )
 		{
 			
 			// We always get here because the above filter evaluates to EXCEPTION_EXECUTE_HANDLER
 		}
+
 #elif defined( OSX )
 	// Doing this doesn't quite work the way we want because there is no "crashing" thread
 	// and we see "No thread was identified as the cause of the crash; No signature could be created because we do not know which thread crashed" on the back end
@@ -488,6 +490,7 @@ void Sys_Error_Internal( bool bMinidump, const char *error, va_list argsList )
 //!!BUG!! "need minidump impl on sys_error"
 #endif
 	}
+#endif
 #endif // _X360
 
 	host_initialized = false;

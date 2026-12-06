@@ -103,9 +103,13 @@ struct mnode_t
 // node specific
 	cplane_t	*plane;
 	mnode_t		*children[2];	
-
+#ifdef STRATA_SOURCE_SUPPORT
+	unsigned int		firstsurface;
+	unsigned int		numsurfaces;
+#else
 	unsigned short		firstsurface;
 	unsigned short		numsurfaces;
+#endif
 };
 
 

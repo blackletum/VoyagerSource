@@ -325,3 +325,13 @@ message CUsrMsg_SquadMemberDied
 {
 	optional int32 dummy = 1;
 }
+
+message CUsrMsg_Battery
+{
+	optional int32 newbat = 1;
+}
+
+message CUsrMsg_UpdateJalopyRadar
+{
+	optional int32 dummy = 1;
+}

@@ -11,9 +11,10 @@
 #endif
 
 #include "vgui_controls/Frame.h"
-#include "cs_shareddefs.h"
 
 #ifdef IRONSIGHT
+
+#include "cs_shareddefs.h"
 
 //-----------------------------------------------------------------------------
 // Purpose: Handles selection of IronSight mode on/off

@@ -40,6 +40,9 @@ public:
 
 	virtual void    InitViewport();
 	virtual void	DoPostScreenSpaceEffects( const CViewSetup *pSetup ) {}
+
+	virtual void	OnColorCorrectionWeightsReset(void) {};
+	virtual float	GetColorCorrectionScale(void) const { return 1.0f; };
 };
 
 extern IClientMode *GetClientModeNormal();

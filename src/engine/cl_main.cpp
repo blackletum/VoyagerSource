@@ -1589,7 +1589,7 @@ void CL_RegisterResources( void )
 	videomode->InvalidateWindow();
 }
 
-#ifndef DEDICATED
+#if !defined( DEDICATED) && !defined(NO_STEAM)
 class CEngineReliableAvatarCallback_t
 {
 public:
@@ -1879,7 +1879,7 @@ void CL_FullyConnected( void )
 		}
 	}
 
-#ifndef DEDICATED
+#if !defined( DEDICATED) && !defined(NO_STEAM)
 	// Register a listener that will be uploading our own avatar data to the game server
 	static CEngineReliableAvatarCallback_t s_EngineReliableAvatarCallback;
 	s_EngineReliableAvatarCallback.UploadMyOwnAvatarToGameServer();
@@ -3208,7 +3208,7 @@ unsigned int CL_GetStartupIndex()
 //-----------------------------------------------------------------------------
 void CL_GetStartupImage( char *pOutBuffer, int nOutBufferSize )
 {
-#if defined( CSTRIKE15)
+#if 1//defined( CSTRIKE15)theaperturecat
 	// CStrike15 uses a specific startup image instead of the random image.
 	// CSGO always uses a widescreen format image, regardless of the screen resolution,
 	// to match how the Scaleform background is drawn.  CVideoMode_Common::DrawStartupGraphic

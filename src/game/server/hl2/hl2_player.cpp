@@ -46,6 +46,7 @@
 #include "gamestats.h"
 #include "filters.h"
 #include "tier0/icommandline.h"
+#include "usermessages.h"
 
 #ifdef HL2_EPISODIC
 #include "npc_alyx_episodic.h"
@@ -57,6 +58,7 @@
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
+#include <sendprop_priorities.h>
 
 extern ConVar weapon_showproficiency;
 extern ConVar autoaim_max_dist;
@@ -99,13 +101,13 @@ ConVar sv_infinite_aux_power( "sv_infinite_aux_power", "0", FCVAR_CHEAT );
 
 ConVar autoaim_unlock_target( "autoaim_unlock_target", "0.8666" );
 
-ConVar sv_stickysprint("sv_stickysprint", "0", FCVAR_ARCHIVE | FCVAR_ARCHIVE_XBOX);
+ConVar sv_stickysprint("sv_stickysprint", "0", FCVAR_ARCHIVE);
 ConVar sv_special_suit_abilities("sv_special_suit_abilities", "1", FCVAR_NONE );
 ConVar sv_special_suit_abilities_toggle( "sv_special_suit_abilities_toggle", "0", FCVAR_NONE, "Set this to have the ALT1 key toggle the suit ability on and off." );
 
 #define	FLASH_DRAIN_TIME	 1.1111	// 100 units / 90 secs
 #define	FLASH_CHARGE_TIME	 50.0f	// 100 units / 2 secs
-
+#if 0//theaperturecat aperture port fixme
 //------------------------------------------------------------------------------
 // Purpose: 
 //------------------------------------------------------------------------------
@@ -141,7 +143,7 @@ void CC_MWheel_Down( void )
 }
 
 static ConCommand mwheel_down( "mwheel_down", CC_MWheel_Down, "Sends a mousewheel message to the currently held weapon", 0 );
-
+#endif
 //==============================================================================================
 // CAPPED PLAYER PHYSICS DAMAGE TABLE
 //==============================================================================================
@@ -339,6 +341,7 @@ END_DATADESC()
 // Global Savedata for HL2 player
 BEGIN_DATADESC( CHL2_Player )
 
+
 	DEFINE_FIELD( m_nControlClass, FIELD_INTEGER ),
 	DEFINE_EMBEDDED( m_HL2Local ),
 
@@ -446,6 +449,16 @@ CSuitPowerDevice SuitDeviceBreather( bits_SUIT_DEVICE_BREATHER, 6.7f );		// 100 
 
 
 IMPLEMENT_SERVERCLASS_ST(CHL2_Player, DT_HL2_Player)
+
+SendPropVectorXY(SENDINFO(m_vecOrigin), -1, SPROP_NOSCALE, 0.0f, HIGH_DEFAULT, SendProxy_OriginXY, SENDPROP_LOCALPLAYER_ORIGINXY_PRIORITY),
+SendPropFloat(SENDINFO_VECTORELEM(m_vecOrigin, 2), -1, SPROP_NOSCALE, 0.0f, HIGH_DEFAULT, SendProxy_OriginZ, SENDPROP_LOCALPLAYER_ORIGINZ_PRIORITY),
+//SendPropVector(SENDINFO(m_vecViewOffset), -1, SPROP_NOSCALE, 0.0f, HIGH_DEFAULT),
+
+SendPropExclude("DT_BaseEntity", "m_vecOrigin"),
+//SendPropExclude("DT_LocalPlayerExclusive", "m_vecViewOffset[0]"),
+//SendPropExclude("DT_LocalPlayerExclusive", "m_vecViewOffset[1]"),
+//SendPropExclude("DT_LocalPlayerExclusive", "m_vecViewOffset[2]")
+
 	SendPropDataTable(SENDINFO_DT(m_HL2Local), &REFERENCE_SEND_TABLE(DT_HL2Local), SendProxy_SendLocalDataTable),
 	SendPropBool( SENDINFO(m_fIsSprinting) ),
 END_SEND_TABLE()
@@ -927,6 +940,7 @@ void CHL2_Player::PreThink(void)
 	// Disallow shooting while zooming
 	if ( IsX360() )
 	{
+#if 0//theaperturecat
 		if ( IsZooming() )
 		{
 			if( GetActiveWeapon() && !GetActiveWeapon()->IsWeaponZoomed() )
@@ -935,6 +949,7 @@ void CHL2_Player::PreThink(void)
 				m_nButtons &= ~(IN_ATTACK|IN_ATTACK2);
 			}
 		}
+#endif
 	}
 	else
 	{
@@ -2102,10 +2117,9 @@ bool CHL2_Player::ApplyBattery( float powerMultiplier )
 		CSingleUserRecipientFilter user( this );
 		user.MakeReliable();
 
-		UserMessageBegin( user, "ItemPickup" );
-			WRITE_STRING( "item_battery" );
-		MessageEnd();
-
+		CUsrMsg_ItemPickup msg;
+		msg.set_item("item_battery");
+		SendUserMessage(user, UM_ItemPickup, msg);
 		
 		// Suit reports new power level
 		// For some reason this wasn't working in release build -- round it.
@@ -2360,8 +2374,9 @@ void CHL2_Player::OnSquadMemberKilled( inputdata_t &data )
 	// send a message to the client, to notify the hud of the loss
 	CSingleUserRecipientFilter user( this );
 	user.MakeReliable();
-	UserMessageBegin( user, "SquadMemberDied" );
-	MessageEnd();
+
+	CUsrMsg_SquadMemberDied msg;
+	SendUserMessage(user, UM_SquadMemberDied, msg);
 }
 
 //-----------------------------------------------------------------------------
@@ -2725,9 +2740,10 @@ int CHL2_Player::GiveAmmo( int nCount, int nAmmoIndex, bool bSuppressSound)
 		// we've been denied the pickup, display a hud icon to show that
 		CSingleUserRecipientFilter user( this );
 		user.MakeReliable();
-		UserMessageBegin( user, "AmmoDenied" );
-			WRITE_SHORT( nAmmoIndex );
-		MessageEnd();
+
+		CUsrMsg_AmmoDenied msg;
+		msg.set_ammoidx(nAmmoIndex);
+		SendUserMessage(user, UM_AmmoDenied, msg);
 	}
 
 	//
@@ -3345,14 +3361,15 @@ void CHL2_Player::UpdateClientData( void )
 
 		CSingleUserRecipientFilter user( this );
 		user.MakeReliable();
-		UserMessageBegin( user, "Damage" );
-			WRITE_BYTE( m_DmgSave );
-			WRITE_BYTE( m_DmgTake );
-			WRITE_LONG( visibleDamageBits );
-			WRITE_FLOAT( damageOrigin.x );	//BUG: Should be fixed point (to hud) not floats
-			WRITE_FLOAT( damageOrigin.y );	//BUG: However, the HUD does _not_ implement bitfield messages (yet)
-			WRITE_FLOAT( damageOrigin.z );	//BUG: We use WRITE_VEC3COORD for everything else
-		MessageEnd();
+
+		CUsrMsg_Damage msg;
+		msg.set_armor(m_DmgSave);
+		msg.set_damagetaken(m_DmgTake);
+		msg.set_bitsdamage(visibleDamageBits);
+		msg.set_damageoriginx(damageOrigin.x);
+		msg.set_damageoriginy(damageOrigin.y);
+		msg.set_damageoriginz(damageOrigin.z);
+		SendUserMessage(user, UM_Damage, msg);
 	
 		m_DmgTake = 0;
 		m_DmgSave = 0;

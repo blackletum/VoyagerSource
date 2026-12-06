@@ -50,6 +50,8 @@ BEGIN_NETWORK_TABLE( CWeaponPortalgun, DT_WeaponPortalgun )
 	SendPropBool( SENDINFO( m_bCanFirePortal2 ) ),
 	SendPropInt( SENDINFO( m_iLastFiredPortal ) ),
 	SendPropBool( SENDINFO( m_bOpenProngs ) ),
+	SendPropBool(SENDINFO(m_bCanPlacePortal1OnThisSurface)),
+	SendPropBool(SENDINFO(m_bCanPlacePortal2OnThisSurface)),
 	SendPropFloat( SENDINFO( m_fEffectsMaxSize1 ) ), // HACK HACK! Used to make the gun visually change when going through a cleanser!
 	SendPropFloat( SENDINFO( m_fEffectsMaxSize2 ) ),
 	SendPropInt( SENDINFO( m_EffectState ) ),
@@ -65,6 +67,8 @@ BEGIN_DATADESC( CWeaponPortalgun )
 	DEFINE_KEYFIELD( m_bCanFirePortal2, FIELD_BOOLEAN, "CanFirePortal2" ),
 	DEFINE_KEYFIELD( m_bShowingPotatos, FIELD_BOOLEAN, "ShowingPotatos" ),
 	DEFINE_KEYFIELD( m_nStartingTeamNum, FIELD_INTEGER, "StartingTeamNum" ),
+	DEFINE_FIELD(m_bCanPlacePortal1OnThisSurface, FIELD_BOOLEAN),
+	DEFINE_FIELD(m_bCanPlacePortal2OnThisSurface, FIELD_BOOLEAN),
 	DEFINE_FIELD( m_iLastFiredPortal, FIELD_INTEGER ),
 	DEFINE_FIELD( m_bOpenProngs, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_fEffectsMaxSize1, FIELD_FLOAT ),
@@ -261,6 +265,8 @@ bool CWeaponPortalgun::PreThink( void )
 	return false;
 }
 
+ConVar	voy_hud_quickinfo_old_portal1("voy_hud_quickinfo_old_portal1", "0", 0, "Enable old Portal 1 mode for quickinfo");
+
 void CWeaponPortalgun::GunEffectsThink( void )
 {
 	//Allow descended classes a chance to do something before the think function
@@ -280,6 +286,21 @@ void CWeaponPortalgun::GunEffectsThink( void )
 	CPortal_Player *pPlayer = ToPortalPlayer( GetOwner() );
 	if ( pPlayer == NULL )
 		return;
+	//theaperturecat todo
+	//ConVarRef voy_hud_quickinfo_old_portal1("voy_hud_quickinfo_old_portal1");
+	if (voy_hud_quickinfo_old_portal1.GetBool())
+	{
+		if (!pPlayer || pPlayer->GetActiveWeapon() != this)
+		{
+			m_bCanPlacePortal1OnThisSurface = true;
+			m_bCanPlacePortal2OnThisSurface = true;
+			return;
+		}
+
+		// Test portal placement
+		m_bCanPlacePortal1OnThisSurface = (m_bCanFirePortal1) && PortalPlacementSucceeded(FirePortal(false, 0, 1));
+		m_bCanPlacePortal2OnThisSurface = (m_bCanFirePortal1) && PortalPlacementSucceeded(FirePortal(true, 0, 1));
+	}
 
 	if ( pPlayer->GetViewModel() )
 	{

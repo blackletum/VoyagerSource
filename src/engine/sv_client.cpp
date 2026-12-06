@@ -1361,7 +1361,7 @@ bool CGameClient::SendNetMsg( INetMessage &msg, bool bForceReliable, bool bVoice
 
 			if ( msg.GetType() == svc_UserMessage )
 			{
-				//theaperturecat this is so nasty hardcoding
+				//theaperturecat this seems sus
 				// chat: see UTIL_SayText2Filter(), Say_Host()  and "player_say" GameMessage
 				CSVCMsg_UserMessage_t &userMessageHeader = ( CSVCMsg_UserMessage_t & )msg;
 				// Only send through those user messages that require real-time timeline on the client.

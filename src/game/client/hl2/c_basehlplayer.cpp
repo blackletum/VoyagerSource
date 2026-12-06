@@ -29,6 +29,9 @@ ConVar cl_npc_speedmod_intime( "cl_npc_speedmod_intime", "0.25", FCVAR_CLIENTDLL
 ConVar cl_npc_speedmod_outtime( "cl_npc_speedmod_outtime", "1.5", FCVAR_CLIENTDLL | FCVAR_ARCHIVE );
 
 IMPLEMENT_CLIENTCLASS_DT(C_BaseHLPlayer, DT_HL2_Player, CHL2_Player)
+RecvPropVectorXY(RECVINFO_NAME(m_vecNetworkOrigin, m_vecOrigin), 0, C_BasePlayer::RecvProxy_LocalOriginXY),
+RecvPropFloat(RECVINFO_NAME(m_vecNetworkOrigin[2], m_vecOrigin[2]), 0, C_BasePlayer::RecvProxy_LocalOriginZ),
+	//RecvPropVector(RECVINFO(m_vecViewOffset)),
 	RecvPropDataTable( RECVINFO_DT(m_HL2Local),0, &REFERENCE_RECV_TABLE(DT_HL2Local) ),
 	RecvPropBool( RECVINFO( m_fIsSprinting ) ),
 END_RECV_TABLE()
@@ -640,6 +643,6 @@ bool C_BaseHLPlayer::CreateMove( float flInputSampleTime, CUserCmd *pCmd )
 bool C_BaseHLPlayer::ShouldRegenerateOriginFromCellBits() const
 {
 	// uses cells for local players too
-	return true;
+	return false;
 }
 

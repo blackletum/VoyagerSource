@@ -76,8 +76,8 @@ BEGIN_DATADESC( CWeaponPaintGun )
 
 END_DATADESC()
 
-//LINK_ENTITY_TO_CLASS( weapon_paintgun, CWeaponPaintGun );
-//PRECACHE_WEAPON_REGISTER( weapon_paintgun );
+LINK_ENTITY_TO_CLASS( weapon_paintgun, CWeaponPaintGun );
+PRECACHE_WEAPON_REGISTER( weapon_paintgun );
 
 
 CWeaponPaintGun::CWeaponPaintGun()
@@ -180,8 +180,7 @@ void CWeaponPaintGun::Precache()
 	PrecacheScriptSound( "NPC_CScanner.DiveBombFlyby" );
 
 	PrecacheParticleSystem( "paint_splat_bounce_01" );
-	// FIXME: Bring this back for DLC2
-	//PrecacheParticleSystem( "paint_splat_reflect_01" );
+	PrecacheParticleSystem( "paint_splat_reflect_01" );
 	PrecacheParticleSystem( "paint_splat_speed_01" );
 	PrecacheParticleSystem( "paint_splat_erase_01" );
 
@@ -370,5 +369,4 @@ static void GiveAllPaintPowers()
 	}
 }
 
-// FIXME: Bring this back for DLC2
-//static ConCommand giveallpaintpowers( "giveallpaintpowers", GiveAllPaintPowers );
+static ConCommand giveallpaintpowers( "giveallpaintpowers", GiveAllPaintPowers );

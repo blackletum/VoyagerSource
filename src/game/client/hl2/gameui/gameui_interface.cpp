@@ -77,7 +77,7 @@
 #include "GameUI/IGameUI.h"
 #include "inputsystem/iinputsystem.h"
 
-#include "cstrike15_item_inventory.h"
+//#include "cstrike15_item_inventory.h"
 
 
 #ifdef PANORAMA_ENABLE
@@ -156,7 +156,7 @@ inline UI_BASEMOD_PANEL_CLASS & ConstructUiBaseModPanelClass() { return *BasePan
 #else
 
 #include "BasePanel.h"
-typedef CBasePanel UI_BASEMOD_PANEL_CLASS;
+typedef CBaseModPanel UI_BASEMOD_PANEL_CLASS;
 inline UI_BASEMOD_PANEL_CLASS & GetUiBaseModPanelClass() { return *BasePanel(); }
 inline UI_BASEMOD_PANEL_CLASS & ConstructUiBaseModPanelClass() { return *BasePanelSingleton(); }
 
@@ -1026,12 +1026,12 @@ void CGameUI::RunFrame()
 	g_VModuleLoader.RunFrame();
 
 	GetUiBaseModPanelClass().RunFrame();
-
+#ifdef CSTRIKE15
 	FOR_EACH_VEC( m_arrUiComponents, i )
 	{
 		m_arrUiComponents[ i ]->Tick();
 	}
-
+#endif
 	// Play the start-up music the first time we run frame
 	if ( m_iPlayGameStartupSound > 0 )
 	{
@@ -1914,14 +1914,15 @@ void CGameUI::UpdateBackgroundMusic( void )
 	snd_mainmusic_hrtf.SetValue( g_pPanoramaUIEngine->AccessUIEngine()->UISoundSystem()->GetMusicUseHRTFEffect() ? "1.0" : "0.0" );
 
 #endif
+
 	if ( m_bBackgroundMusicDesired && !enginesound->GetPreventSound() )
 	{	
 		const char * pNewMusicExtension = "";
 		
 		CSteamID steamIDForPlayer = steamapicontext->SteamUser()->GetSteamID();
-
+#ifdef CSTRIKE15
 		const CEconItemView *pItemData = CSInventoryManager()->GetItemInLoadoutForTeam( 0, LOADOUT_POSITION_MUSICKIT, &steamIDForPlayer );
-		
+#endif
 		uint32 unMusicID = 0;
 		bool bIsPreview = false;
 
@@ -1930,7 +1931,7 @@ void CGameUI::UpdateBackgroundMusic( void )
 			pNewMusicExtension = m_pPreviewMusicExtension;
 			bIsPreview = true;
 		}
-
+#ifdef CSTRIKE15
 		else if ( pItemData && pItemData->IsValid() )
 		{
 			static const CEconItemAttributeDefinition *pAttr_MusicID = GetItemSchema()->GetAttributeDefinitionByName( "music id" );
@@ -1942,7 +1943,7 @@ void CGameUI::UpdateBackgroundMusic( void )
 					pNewMusicExtension = pMusicDef->GetName();
 			}
 		}
-
+#endif
 		if ( !IsBackgroundMusicPlaying() && !enginesound->IsMoviePlaying() )
 		{
 			{

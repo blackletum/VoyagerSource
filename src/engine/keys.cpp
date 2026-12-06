@@ -1008,13 +1008,13 @@ bool PanoramaHandleInputEvent( const InputEvent_t &event )
 	{
 		return false;
 	}
-#if 0//theaperturecat FIXME this breaks panorama
+//#if 0//theaperturecat FIXME this breaks panorama
 	// If a keybindings control is waiting for input, let it process input first
 	if ( g_ClientDLL->HandleBindWidgetInputCapture( event ) )
 	{
 		return true;
 	}
-#endif
+//#endif
 	InputEvent_t ev2 = event;
 	ev2.m_hWnd = (PlatWindow_t)game->GetMainWindow();
 	return PanoramaEngineHandler().ProcessUserInput( ev2 );

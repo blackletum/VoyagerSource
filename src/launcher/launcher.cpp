@@ -724,9 +724,12 @@ bool CSourceAppSystemGroup::Create()
 	// Are we running in edit mode?
 	m_bEditMode = CommandLine()->CheckParm( "-edit" ) ? true : false;
 
+#define LAUNCHER_APPSYSTEM( name ) name DLL_EXT_STRING
+
+	const char* vphysics_dll = CommandLine()->FindParm("-box3d") ? LAUNCHER_APPSYSTEM("vphysics_box3d") : LAUNCHER_APPSYSTEM("vphysics");
+
 	AppSystemInfo_t appSystems[] = 
 	{
-#define LAUNCHER_APPSYSTEM( name ) name DLL_EXT_STRING
 #ifdef _PS3
 		{ LAUNCHER_APPSYSTEM( "vjobs" ),                VJOBS_INTERFACE_VERSION },  // Vjobs must shut down after engine and materialsystem
 #endif
@@ -736,7 +739,7 @@ bool CSourceAppSystemGroup::Create()
 		{ LAUNCHER_APPSYSTEM( "filesystem_stdio" ),		XBOXINSTALLER_INTERFACE_VERSION },
 #endif
 		{ LAUNCHER_APPSYSTEM( "inputsystem" ),			INPUTSYSTEM_INTERFACE_VERSION },
-		{ LAUNCHER_APPSYSTEM( "vphysics" ),				VPHYSICS_INTERFACE_VERSION },
+		{ vphysics_dll,				VPHYSICS_INTERFACE_VERSION },
 		{ LAUNCHER_APPSYSTEM( "materialsystem" ),		MATERIAL_SYSTEM_INTERFACE_VERSION },
 		{ LAUNCHER_APPSYSTEM( "datacache" ),			DATACACHE_INTERFACE_VERSION },
 		{ LAUNCHER_APPSYSTEM( "datacache" ),			MDLCACHE_INTERFACE_VERSION },
@@ -781,6 +784,7 @@ bool CSourceAppSystemGroup::Create()
 	// See if we're running panorama
 	bool bPanorama = false;
 	bool bScaleform = true;
+
 
 	//
 	// August 2018 Panorama default mode, changing opt-in to scaleform

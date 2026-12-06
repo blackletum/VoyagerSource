@@ -64,9 +64,12 @@ public:
 
 private:
 	// we're not supporting all weapon types, just these
-	const static int ENV_WEAPONFIRE_ASSAULT_RIFLE	= 1;
-	const static int ENV_WEAPONFIRE_HUNTING_RIFLE	= 2;
-	const static int ENV_WEAPONFIRE_AUTO_SHOTGUN	= 3;
+	enum EWeaponType
+	{
+		ENV_WEAPONFIRE_ASSAULT_RIFLE	= 1,
+		ENV_WEAPONFIRE_HUNTING_RIFLE	= 2,
+		ENV_WEAPONFIRE_AUTO_SHOTGUN	= 3,
+	};
 
 	bool EstablishTarget( void ); 
 

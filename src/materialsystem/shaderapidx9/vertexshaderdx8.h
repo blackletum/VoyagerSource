@@ -15,10 +15,10 @@
 // uncomment to get dynamic compilation for HLSL shaders
 // **IMPORTANT**: if you are trying to use DYNAMIC_SHADER_COMPILE in a RELEASE build, you *must* modify the .vpc file to re-enable the /FC compiler option, otherwise the __FILE__ macro won't work properly in
 // GetShaderSourcePath() and shader files won't be found.
-//#define DYNAMIC_SHADER_COMPILE
+#define DYNAMIC_SHADER_COMPILE
 
 // uncomment to get spew about what combos are being compiled.
-//#define DYNAMIC_SHADER_COMPILE_VERBOSE
+#define DYNAMIC_SHADER_COMPILE_VERBOSE
 
 // uncomment to hide combos that are 0 (requires VERBOSE above)
 //#define DYNAMIC_SHADER_COMPILE_THIN

@@ -42,8 +42,11 @@ bool QueryLessFunc( const struct challenge_s &item1, const struct challenge_s &i
 // Purpose: Constructor
 //-----------------------------------------------------------------------------
 CDialogGameInfo::CDialogGameInfo( vgui::Panel *browser, vgui::Panel *parent, int serverIP, int queryPort, unsigned short connectionPort ) : 
-	Frame(parent, "DialogGameInfo"),
+	Frame(parent, "DialogGameInfo")
+#ifndef NO_STEAM
+	,
 	m_CallbackPersonaStateChange( this, &CDialogGameInfo::OnPersonaStateChange )
+#endif
 {
 	SetBounds(0, 0, 512, 512);
 	SetMinimumSize(416, 340);
@@ -115,6 +118,7 @@ CDialogGameInfo::CDialogGameInfo( vgui::Panel *browser, vgui::Panel *parent, int
 //-----------------------------------------------------------------------------
 CDialogGameInfo::~CDialogGameInfo()
 {
+#ifndef NO_STEAM
 	if ( !steamapicontext->SteamMatchmakingServers() )
 		return;
 
@@ -122,6 +126,7 @@ CDialogGameInfo::~CDialogGameInfo()
 		steamapicontext->SteamMatchmakingServers()->CancelServerQuery( m_hPingQuery );
 	if ( m_hPlayersQuery != HSERVERQUERY_INVALID )
 		steamapicontext->SteamMatchmakingServers()->CancelServerQuery( m_hPlayersQuery );
+#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -129,6 +134,7 @@ CDialogGameInfo::~CDialogGameInfo()
 //-----------------------------------------------------------------------------
 void CDialogGameInfo::SendPlayerQuery( uint32 unIP, uint16 usQueryPort )
 {
+#ifndef NO_STEAM
 	if ( !steamapicontext->SteamMatchmakingServers() )
 		return;
 
@@ -136,6 +142,7 @@ void CDialogGameInfo::SendPlayerQuery( uint32 unIP, uint16 usQueryPort )
 		steamapicontext->SteamMatchmakingServers()->CancelServerQuery( m_hPlayersQuery );
 	m_hPlayersQuery = steamapicontext->SteamMatchmakingServers()->PlayerDetails( unIP, usQueryPort, this );
 	m_bPlayerListUpdatePending = true;
+#endif
 }
 
 
@@ -195,7 +202,7 @@ void CDialogGameInfo::ChangeGame( int serverIP, int queryPort, unsigned short co
 	InvalidateLayout();
 }
 
-
+#ifndef NO_STEAM
 //-----------------------------------------------------------------------------
 // Purpose: updates the dialog if it's watching a friend who changes servers
 //-----------------------------------------------------------------------------
@@ -224,13 +231,14 @@ void CDialogGameInfo::OnPersonaStateChange( PersonaStateChange_t *pPersonaStateC
 	}
 #endif
 }
-
+#endif
 
 //-----------------------------------------------------------------------------
 // Purpose: Associates a user with this dialog
 //-----------------------------------------------------------------------------
 void CDialogGameInfo::SetFriend( uint64 ulSteamIDFriend )
 {
+#ifndef NO_STEAM
 	// set the title to include the friends name
 	SetTitle( "#ServerBrowser_GameInfoWithNameTitle", true );
 	SetDialogVariable( "game", steamapicontext->SteamFriends()->GetFriendPersonaName( ulSteamIDFriend ) );
@@ -247,6 +255,7 @@ void CDialogGameInfo::SetFriend( uint64 ulSteamIDFriend )
 			usConnPort = friendGameInfo.m_usQueryPort;
 		ChangeGame( friendGameInfo.m_unGameIP, usConnPort, friendGameInfo.m_usGamePort );
 	}
+#endif
 }
 
 
@@ -478,6 +487,7 @@ void CDialogGameInfo::ShowAutoRetryOptions(bool state)
 //-----------------------------------------------------------------------------
 void CDialogGameInfo::RequestInfo()
 {
+#ifndef NO_STEAM
 	if ( !steamapicontext->SteamMatchmakingServers() )
 		return;
 
@@ -489,6 +499,7 @@ void CDialogGameInfo::RequestInfo()
 			steamapicontext->SteamMatchmakingServers()->CancelServerQuery( m_hPingQuery );
 		m_hPingQuery = steamapicontext->SteamMatchmakingServers()->PingServer( m_Server.m_NetAdr.GetIP(), m_Server.m_NetAdr.GetQueryPort(), this );
 	}
+#endif
 }
 
 //-----------------------------------------------------------------------------

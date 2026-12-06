@@ -2419,7 +2419,104 @@ static void CheckSmallVolumeDifferences( mnode_t *pNode, const Vector &parentSiz
 //			*l - 
 //			*loadname - 
 //-----------------------------------------------------------------------------
-void Mod_LoadNodes( void )
+#ifdef STRATA_SOURCE_SUPPORT
+void Mod_LoadNodesV0(void);
+void Mod_LoadNodesV1(void);
+
+void Mod_LoadNodes(void)
+{
+	CMapLoadHelper lh(LUMP_NODES);
+	if (lh.LumpVersion() == 1)
+	{
+		Mod_LoadNodesV1();
+	}
+	else
+	{
+		Mod_LoadNodesV0();
+	}
+}
+
+void Mod_LoadNodesV1(void)
+{
+	Vector mins(0, 0, 0), maxs(0, 0, 0);
+	int			i, j, count, p;
+	dnode2_t* in;
+	mnode_t* out;
+
+	CMapLoadHelper lh(LUMP_NODES);
+
+	in = (dnode2_t*)lh.LumpBase();
+	if (lh.LumpSize() % sizeof(*in))
+		Host_Error("Mod_LoadNodes: funny lump size in %s", lh.GetMapPathName());
+	count = lh.LumpSize() / sizeof(*in);
+	out = (mnode_t*)Hunk_AllocName(count * sizeof(*out), va("%s [%s]", lh.GetLoadName(), "nodes"));
+
+	lh.GetMap()->nodes = out;
+	lh.GetMap()->numnodes = count;
+
+	for (i = 0; i < count; i++, in++, out++)
+	{
+		for (j = 0; j < 3; j++)
+		{
+			mins[j] = in->mins[j];
+			maxs[j] = in->maxs[j];
+		}
+
+		VectorAdd(mins, maxs, out->m_vecCenter);
+		out->m_vecCenter *= 0.5f;
+		VectorSubtract(maxs, out->m_vecCenter, out->m_vecHalfDiagonal);
+
+		p = in->planenum;
+		out->plane = lh.GetMap()->planes + p;
+
+		// Without this, a maliciously crafted map can tell us to reference an arbitrary number 
+		// of surfaces and we will later crash when trying to render.
+		if (in->firstface + in->numfaces > s_nMapSurfacesLoaded)
+			Host_Error("Map %s is corrupted and cannot be loaded.", lh.GetMapPathName());
+
+		out->firstsurface = in->firstface;
+		out->numsurfaces = in->numfaces;
+		out->area = in->area;
+		out->contents = -1;	// differentiate from leafs
+
+		for (j = 0; j < 2; j++)
+		{
+			p = in->children[j];
+			if (p >= 0)
+				out->children[j] = lh.GetMap()->nodes + p;
+			else
+				out->children[j] = (mnode_t*)(lh.GetMap()->leafs + (-1 - p));
+		}
+	}
+
+	Mod_SetParent(lh.GetMap()->nodes, NULL);	// sets nodes and leafs
+
+	// Check for small-area parents... no culling below them...
+	mnode_t* pNode = lh.GetMap()->nodes;
+	for (i = 0; i < count; ++i, ++pNode)
+	{
+		if (pNode->contents == -1)
+		{
+			if ((pNode->m_vecHalfDiagonal.x <= 50) && (pNode->m_vecHalfDiagonal.y <= 50) &&
+				(pNode->m_vecHalfDiagonal.z <= 50))
+			{
+				// Mark all children as being too small to bother with...
+				MarkSmallNode(pNode->children[0]);
+				MarkSmallNode(pNode->children[1]);
+			}
+			else
+			{
+				CheckSmallVolumeDifferences(pNode->children[0], pNode->m_vecHalfDiagonal);
+				CheckSmallVolumeDifferences(pNode->children[1], pNode->m_vecHalfDiagonal);
+			}
+		}
+	}
+}
+
+void Mod_LoadNodesV0( void )
+#else
+void Mod_LoadNodes(void)
+#endif
 {
 	Vector mins( 0, 0, 0 ), maxs( 0, 0, 0 );
 	int			i, j, count, p;

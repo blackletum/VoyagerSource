@@ -230,7 +230,9 @@ bool CServerGameDLL::OnEngineClientProxiedRedirect(uint64 ullClient, const char*
 
 bool CServerGameDLL::LogForHTTPListeners(const char* szLogLine)
 {
-	return GetServerLogHTTPDispatcher()->LogForHTTPListeners(szLogLine);
+	//theaperturecat we do not need this
+	//return GetServerLogHTTPDispatcher()->LogForHTTPListeners(szLogLine);
+	return true;
 }
 
 ConVar mp_dev_gamemode("mp_dev_gamemode","test");

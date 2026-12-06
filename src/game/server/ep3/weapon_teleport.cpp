@@ -1284,7 +1284,8 @@ void CTeleportProjectile::SimTeleportThink()
 		else
 		{
 			ang = pEnt->GetAbsAngles();
-			Vector vecEyeOff = pEnt->GetEyeOffset();
+			CBasePlayer* player = dynamic_cast<CBasePlayer*>(pEnt);//theaperturecat is this right
+			Vector vecEyeOff = player ? player->GetEyeOffset() : pEnt->GetViewOffset();
 			vecEyeOff *= ( m_flTeleportSimTime - flSimRange[1] ) / ( flSimRange[0] - flSimRange[1] - 0.01 );
 
 			if ( CanTeleportPlayer( pos, vecEyeOff ) )

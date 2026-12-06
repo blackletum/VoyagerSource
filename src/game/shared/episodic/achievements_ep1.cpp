@@ -9,7 +9,7 @@
 #include "achievementmgr.h"
 #include "baseachievement.h"
 
-#ifdef GAME_DLL
+#if 0//def GAME_DLL //theaperturecat
 
 
 class CAchievementEp1KillAntlionsWithCar : public CBaseAchievement

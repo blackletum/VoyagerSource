@@ -229,10 +229,10 @@ void CBlobMine::AcidSplashTouch( CBaseEntity *pOther )
 		filter.MakeReliable();
 		filter.AddRecipient( static_cast< CBasePlayer*>( pOther ) );
 
-		UserMessageBegin( filter, "AcidSplash" );
-		WRITE_FLOAT( gpGlobals->curtime );
-		WRITE_FLOAT( 0.5f );
-		MessageEnd();
+		//UserMessageBegin( filter, "AcidSplash" ); theaperturecat
+		//WRITE_FLOAT( gpGlobals->curtime );
+		//WRITE_FLOAT( 0.5f );
+		//MessageEnd();
 	}
 
 	// Apply damage to target

@@ -15,6 +15,7 @@
 #include "hl2_vehicle_radar.h"
 #include "usermessages.h"
 #include "hud_radar.h"
+#include "hud_macros.h" //HOOK_MESSAGE
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -59,11 +60,11 @@ END_RECV_TABLE()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void __MsgFunc_UpdateJalopyRadar(bf_read &msg) 
+bool __MsgFunc_UpdateJalopyRadar(const CUsrMsg_UpdateJalopyRadar &msg) 
 {
 	// Radar code here!
 	if( !GetHudRadar() )
-		return;
+		return true;
 
 	// Sometimes we update more quickly when we need to track something in high resolution.
 	// Usually we do not, so default to false.
@@ -93,7 +94,10 @@ void __MsgFunc_UpdateJalopyRadar(bf_read &msg)
 	{
 		GetHudRadar()->AddRadarContact( g_pJalopy->m_vecRadarContactPos[i], g_pJalopy->m_iRadarContactType[i], flContactTimeToLive );	
 	}
+	return true;
 }
+
+CUserMessageBinder m_UMCMsgUpdateJalopyRadar;
 
 //-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
@@ -101,7 +105,8 @@ C_PropJeepEpisodic::C_PropJeepEpisodic()
 {
 	if( g_pJalopy == NULL )
 	{
-		usermessages->HookMessage( "UpdateJalopyRadar", __MsgFunc_UpdateJalopyRadar );
+		HOOK_MESSAGE(UpdateJalopyRadar);
+		//usermessages->HookMessage( "UpdateJalopyRadar", __MsgFunc_UpdateJalopyRadar );
 	}
 
 	g_pJalopy = this;

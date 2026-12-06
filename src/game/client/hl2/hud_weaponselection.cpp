@@ -54,6 +54,17 @@ public:
 	virtual void CycleToNextWeapon( void );
 	virtual void CycleToPrevWeapon( void );
 
+
+	virtual void CycleToNextGrenadeOrBomb(void) {};
+	virtual void CycleToNextGrenadeBombOrMelee(void) {};
+	virtual void CycleToNextNonGrenadeOrBomb(void) {};
+	virtual void UserCmd_GamePadSlot1(void) {};
+	virtual void UserCmd_GamePadSlot2(void) {};
+	virtual void UserCmd_GamePadSlot3(void) {};
+	virtual void UserCmd_GamePadSlot4(void) {};
+	virtual void UserCmd_GamePadSlot5(void) {};
+	virtual void UserCmd_GamePadSlot6(void) {};
+
 	virtual C_BaseCombatWeapon *GetWeaponInSlot( int iSlot, int iSlotPos );
 	virtual void SelectWeaponSlot( int iSlot );
 

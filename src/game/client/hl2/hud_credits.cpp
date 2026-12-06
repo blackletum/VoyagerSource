@@ -66,8 +66,8 @@ public:
 
 	int GetStringPixelWidth ( wchar_t *pString, vgui::HFont hFont );
 
-	void MsgFunc_CreditsMsg( bf_read &msg );
-	void MsgFunc_LogoTimeMsg( bf_read &msg );
+	bool MsgFunc_CreditsMsg( const CUsrMsg_CreditsMsg &msg );
+	bool MsgFunc_LogoTimeMsg(const CUsrMsg_LogoTimeMsg& msg );
 
 	virtual bool	ShouldDraw( void ) 
 	{ 
@@ -133,6 +133,9 @@ private:
 	char m_szLogo2[256];
 
 	Color m_cColor;
+
+	CUserMessageBinder m_UMCMsgCreditsMsg;
+	CUserMessageBinder m_UMCMsgLogoTimeMsg;
 };	
 
 
@@ -698,9 +701,9 @@ void CHudCredits::PrepareIntroCredits( void )
 	SetActive( true );
 }
 
-void CHudCredits::MsgFunc_CreditsMsg( bf_read &msg )
+bool CHudCredits::MsgFunc_CreditsMsg( const CUsrMsg_CreditsMsg &msg )
 {
-	m_iCreditsType = msg.ReadByte();
+	m_iCreditsType = msg.creditstype();
 
 	switch ( m_iCreditsType )
 	{
@@ -720,12 +723,14 @@ void CHudCredits::MsgFunc_CreditsMsg( bf_read &msg )
 			break;
 		}
 	}
+	return true;
 }
 
-void CHudCredits::MsgFunc_LogoTimeMsg( bf_read &msg )
+bool CHudCredits::MsgFunc_LogoTimeMsg( const CUsrMsg_LogoTimeMsg &msg )
 {
 	m_iCreditsType = CREDITS_LOGO;
-	PrepareLogo( msg.ReadFloat() );
+	PrepareLogo( msg.logotime() );
+	return true;
 }
 
 

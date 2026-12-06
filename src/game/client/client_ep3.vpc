@@ -26,8 +26,8 @@ $Configuration
 {
 	$Compiler
 	{
-		$AdditionalIncludeDirectories	"$BASE;.\hl2;.\hl2\elements;$SRCDIR\game\shared\hl2;$SRCDIR\game\shared\episodic;$SRCDIR\game\shared\ep3;..\..\public"
-		$PreprocessorDefinitions		"$BASE;HL2_CLIENT_DLL;HL2_EPISODIC;USE_BLOBULATOR;HL2_EP3"
+		$AdditionalIncludeDirectories	"$BASE;.\hl2;.\hl2\gameui\;.\hl2\elements;$SRCDIR\game\shared\hl2;$SRCDIR\game\shared\episodic;$SRCDIR\game\shared\ep3;..\..\public"
+		$PreprocessorDefinitions		"$BASE;HL2_CLIENT_DLL;HL2_EPISODIC;USE_BLOBULATOR;HL2_EP3;GAMEUI_EMBEDDED;GAMEUI_EXPORTS"
 	}
 }
 
@@ -39,7 +39,11 @@ $Project "Client (EP3)"
 		$File	"c_team_objectiveresource.cpp"
 		$File	"c_team_objectiveresource.h"
 
-
+		$Folder	"game_controls"
+		{
+			$File "game_controls\mapoverview.cpp"
+			$File "game_controls\mapoverview.h"
+		}
 
 
 		$Folder	"HL2 DLL"
@@ -341,7 +345,7 @@ $Project "Client (EP3)"
 			$File	"episodic\c_npc_puppet.cpp"
 
 
-			$File	"c_hl2_lesson.cpp"
+			//$File	"c_hl2_lesson.cpp"
 
 
 							$Folder "EP3"

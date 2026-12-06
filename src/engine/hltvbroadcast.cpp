@@ -758,6 +758,7 @@ CHLTVBroadcast::CHttpCallback * CHLTVBroadcast::Send( const char* pPath, const v
 
 CHLTVBroadcast::CHttpCallback * CHLTVBroadcast::LowLevelSend( const CUtlString &path, const void *pBase, uint nSize )
 {
+#ifndef NO_STEAM//theaperturecat this will be broken
 	CMicroProfilerGuard mpg( &m_mpLowLevelSend );
 
 	HTTPRequestHandle hRequest = s_pSteamHTTP->CreateHTTPRequest( k_EHTTPMethodPOST, path.Get() );
@@ -795,8 +796,10 @@ CHLTVBroadcast::CHttpCallback * CHLTVBroadcast::LowLevelSend( const CUtlString &
 	}
 
 	m_nMaxLowLevelSendTicks = Max( m_nMaxLowLevelSendTicks, mpg.GetElapsed() );
-
 	return pResult;
+#else
+	return nullptr;
+#endif
 }
 
 

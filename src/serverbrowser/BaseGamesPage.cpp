@@ -79,7 +79,9 @@ void CGameListPanel::OnKeyCodeTyped(vgui::KeyCode code)
 //-----------------------------------------------------------------------------
 CBaseGamesPage::CBaseGamesPage( vgui::Panel *parent, const char *name, EPageType eType, const char *pCustomResFilename) 
 	: PropertyPage(parent, name), m_pCustomResFilename( pCustomResFilename ),
+#ifndef NO_STEAM
 	m_CallbackFavoritesMsg( this, &CBaseGamesPage::OnFavoritesMsg ),
+#endif
 	m_hRequest( NULL )
 {
 	SetSize( 624, 278 );
@@ -1911,8 +1913,10 @@ void CBaseGamesPage::OnRefreshServer( int serverID )
 //-----------------------------------------------------------------------------
 void CBaseGamesPage::OnViewWorkshop( int serverID )
 {
+#ifndef NO_STEAM
 	gameserveritem_t *pServer = ServerBrowserDialog().GetServer( serverID );
 	ViewCommunityMapsInWorkshop( pServer ? GetMapIDFromMapPath( pServer->m_szMap ) : 0 );
+#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -2138,7 +2142,7 @@ void CBaseGamesPage::OnViewGameInfo()
 	ServerBrowserDialog().OpenGameInfoDialog(this, serverID);
 }
 
-
+#ifndef NO_STEAM//theaperturecat
 //-----------------------------------------------------------------------------
 // Purpose: Refresh if our favorites list changed
 //-----------------------------------------------------------------------------
@@ -2210,7 +2214,7 @@ void CBaseGamesPage::OnFavoritesMsg( FavoritesListChanged_t *pFavListChanged )
 		Assert( !"unknown matchmaking type" );
 	};
 }
-
+#endif
 const char* CBaseGamesPage::PageTypeToString( EPageType eType ) const
 {
 	switch ( eType )

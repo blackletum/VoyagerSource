@@ -1,0 +1,16 @@
+"PaintProjection"
+{
+    "fov"	"120"
+    "aspect"	"1.0"
+    "points"
+    {
+        "0" { "x" "0.250" "y" "0.550" "painttype" "0" }
+        "1" { "x" "0.375" "y" "0.700" "painttype" "0" }
+        "2" { "x" "0.500" "y" "0.750" "painttype" "0" }
+        "3" { "x" "0.625" "y" "0.700" "painttype" "0" }
+        "4" { "x" "0.750" "y" "0.550" "painttype" "0" }
+
+        "5" { "x" "0.350" "y" "0.300" "painttype" "2" }
+        "6" { "x" "0.650" "y" "0.300" "painttype" "2" }
+    }
+}

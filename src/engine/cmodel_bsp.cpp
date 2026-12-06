@@ -882,7 +882,41 @@ void CollisionBSPData_LoadSubmodels( CCollisionBSPData *pBSPData )
 void CollisionBSPData_LoadNodes( CCollisionBSPData *pBSPData )
 {
 	CMapLoadHelper lh( LUMP_NODES );
+#ifdef STRATA_SOURCE_SUPPORT
+	if (lh.LumpVersion() == 1)
+	{
+		dnode2_t* in;
+		int			i, j, count;
 
+		in = (dnode2_t*)lh.LumpBase();
+		if (lh.LumpSize() % sizeof(*in))
+			Sys_Error("CollisionBSPData_LoadNodes: funny lump size");
+		count = lh.LumpSize() / sizeof(*in);
+
+		if (count < 1)
+			Sys_Error("Map has no nodes");
+		if (count > MAX_MAP_NODES)
+			Sys_Error("Map has too many nodes");
+
+		// 6 extra for box hull
+		int nSize = (count + 6) * sizeof(cnode_t);
+		pBSPData->map_nodes.Attach(count + 6, (cnode_t*)Hunk_AllocName(nSize, va("%s [%s]", lh.GetLoadName(), "Nodes")));
+
+		pBSPData->numnodes = count;
+		pBSPData->map_rootnode = pBSPData->map_nodes.Base();
+
+		for (i = 0; i < count; i++, in++)
+		{
+			cnode_t* out = &pBSPData->map_nodes[i];
+			out->plane = &pBSPData->map_planes[in->planenum];
+			for (j = 0; j < 2; j++)
+			{
+				out->children[j] = in->children[j];
+			}
+		}
+		return;
+	}
+#endif
 	dnode_t		*in;
 	int			i, j, count;
 	
@@ -1330,9 +1364,15 @@ void CollisionBSPData_LoadDispInfo( CCollisionBSPData *pBSPData, texinfo_t *pTex
 	}
 
 	CMapLoadHelper lhDispPhys( LUMP_PHYSDISP );
-	dphysdisp_t *pDispPhys = (dphysdisp_t *)lhDispPhys.LumpBase();
-	// create the vphysics collision models for each displacement
-	CM_CreateDispPhysCollide( pDispPhys, lhDispPhys.LumpSize() );
+#ifdef STRATA_SOURCE_SUPPORT
+		dphysdisp_t* pDispPhys = (dphysdisp_t*)lhDispPhys.LumpBase();
+		// create the vphysics collision models for each displacement
+		CM_CreateDispPhysCollide(pDispPhys, lhDispPhys.LumpSize(), lhDispPhys.LumpVersion());
+#else
+		dphysdisp_t* pDispPhys = (dphysdisp_t*)lhDispPhys.LumpBase();
+		// create the vphysics collision models for each displacement
+		CM_CreateDispPhysCollide(pDispPhys, lhDispPhys.LumpSize());
+#endif
 }
 
 

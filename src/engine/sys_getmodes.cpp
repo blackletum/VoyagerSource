@@ -652,7 +652,7 @@ bool CVideoMode_Common::SetupStartupGraphic()
 	m_pTitleTexture = LoadVTF( buf, pTitleName );
 	if ( !m_pTitleTexture )
 	{
-		Error( "Can't find title image %s\n", pTitleName );
+		//Error( "Can't find title image %s\n", pTitleName );
 		return false;
 	}
 

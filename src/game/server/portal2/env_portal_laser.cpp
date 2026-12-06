@@ -41,8 +41,7 @@ ConVar portal_laser_high_precision_update("portal_laser_high_precision_update", 
 ConVar sv_debug_laser("sv_debug_laser", "0", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY );
 ConVar sv_laser_cube_autoaim("sv_laser_cube_autoaim", "0", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY );
 ConVar sv_laser_tight_box("sv_laser_tight_box", "1.25f", FCVAR_DEVELOPMENTONLY );
-// FIXME: Bring back for DLC2
-//ConVar sv_schrodinger_laser_world_aligned("sv_schrodinger_world_aligned", "0", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY );
+ConVar sv_schrodinger_laser_world_aligned("sv_schrodinger_world_aligned", "0", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY );
 extern ConVar hitbox_damage_enabled;
 
 
@@ -506,7 +505,7 @@ void CPortalLaser::TurnOnGlow( void )
 
 	m_bGlowInitialized = true;
 	
-	if ( !( /*FIXME: Bring back for DLC2 sv_schrodinger_laser_world_aligned.GetBool() &&*/ UTIL_IsSchrodinger( m_hReflector.Get() ) ) )
+	if ( !( sv_schrodinger_laser_world_aligned.GetBool() && UTIL_IsSchrodinger( m_hReflector.Get() ) ) )
 	{
 		if ( m_bFromReflectedCube )
 		{
@@ -1255,7 +1254,7 @@ void CPortalLaser::UpdateNextLaser( const Vector& vecStart, const Vector& vecDir
 		m_pChildLaser->TurnOnGlow();
 		m_pChildLaser->m_pParentLaser = this;
 
-		m_pChildLaser->m_bUseParentDir = /*FIXME: Bring this back for DLC2 sv_schrodinger_laser_world_aligned.GetBool() &&*/ UTIL_GetSchrodingerTwin( pReflector ) != NULL;
+		m_pChildLaser->m_bUseParentDir = sv_schrodinger_laser_world_aligned.GetBool() && UTIL_GetSchrodingerTwin( pReflector ) != NULL;
 		m_pChildLaser->m_angParentAngles = m_angParentAngles;
 
 		DispatchSpawn( m_pChildLaser );
@@ -1313,7 +1312,7 @@ bool CPortalLaser::ReflectLaserFromEntity( CBaseEntity *pReflector )
 		Vector vecForward;
 
 		CPropWeightedCube *pTwin = UTIL_GetSchrodingerTwin( pReflector );
-		if ( pTwin /*&& FIXME: Bring this back for DLC2 sv_schrodinger_laser_world_aligned.GetBool()*/ )
+		if ( pTwin && sv_schrodinger_laser_world_aligned.GetBool() )
 		{
 			AngleVectors( m_angPortalExitAngles, &vecForward );
 		}
@@ -1597,7 +1596,7 @@ void CPortalLaser::StrikeThink( void )
 	if ( pReflector && m_bFromReflectedCube )
 	{
 		CPropWeightedCube *pTwin = UTIL_GetSchrodingerTwin( pReflector );
-		if ( pTwin /*FIXME: Bring this back for DLC2 && sv_schrodinger_laser_world_aligned.GetBool()*/ )
+		if ( pTwin && sv_schrodinger_laser_world_aligned.GetBool() )
 		{
 			m_bUseParentDir = true;
 			m_angParentAngles = m_pParentLaser->m_angPortalExitAngles;

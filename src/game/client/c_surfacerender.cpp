@@ -12,12 +12,126 @@
 #include "view_shared.h"
 #include "iviewrender.h"
 #include "engine/ivdebugoverlay.h"
+#include <blobulator/iblob_renderer.h>
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
-
 #ifdef USE_BLOBULATOR
+void Surface_CullOutOfViewParticles(void)
+{
+	int iParticlesRemoved = 0;
+
+	for (int i = 0; i < g_SurfaceRenderParticles.Count() - iParticlesRemoved; ++i)
+	{
+		ImpParticle* imp_particle = &(g_SurfaceRenderParticles[i]);
+		Vector vCenter = Vector(imp_particle->center[0], imp_particle->center[1], imp_particle->center[2]);
+
+		if (R_CullSphere(view->GetFrustum(), 5, &vCenter, imp_particle->scale * 24.0f))
+		{
+			ImpParticle* last_particle = &(g_SurfaceRenderParticles[g_SurfaceRenderParticles.Count() - iParticlesRemoved - 1]);
+			*imp_particle = *last_particle;
+
+			++iParticlesRemoved;
+			--i;
+		}
+	}
+
+	if (iParticlesRemoved)
+	{
+		g_SurfaceRenderParticles.SetCountNonDestructively(g_SurfaceRenderParticles.Count() - iParticlesRemoved);
+	}
+}
+
+CUtlVector< ImpParticleWithFourInterpolants, CUtlMemoryAligned< ImpParticleWithFourInterpolants, 16 > > g_SurfaceRenderParticles;	// This must be aligned due to SSE use
+const QAngle g_SurfaceRenderAnglesAngles(0.0f, 0.0f, 0.0f);	// our local coordinate system is always aligned to world space
+
+ConVar r_surface_blr_scale("r_surface_blr_scale", "1.0", FCVAR_NONE, "Scale all surface rendering parameters.");
+ConVar r_surface_blr_cubewidth("r_surface_blr_cubewidth", "0.8", FCVAR_NONE, "Set cubewidth (coarseness of the mesh)");
+ConVar r_surface_blr_render_radius("r_surface_blr_render_radius", "1.3", FCVAR_NONE, "Set render radius (how far from particle center surface will be)");
+ConVar r_surface_blr_cutoff_radius("r_surface_blr_cutoff_radius", "3.3", FCVAR_NONE, "Set cutoff radius (how far field extends from each particle)");
+
+void Surface_Draw(IClientRenderable* pClientRenderable, const Vector& vecRenderOrigin, IMaterial* pMaterial, float flCubeWidth, bool bSurfaceNoParticleCull)
+{
+	return;
+	Surface_CullOutOfViewParticles();
+
+	Blobulator::BlobRenderInfo_t blobRenderInfo;
+	blobRenderInfo.m_flCubeWidth = flCubeWidth;
+	blobRenderInfo.m_flCutoffRadius = r_surface_blr_cutoff_radius.GetFloat();
+	blobRenderInfo.m_flRenderRadius = r_surface_blr_render_radius.GetFloat();
+	blobRenderInfo.m_flViewScale = 1.0f;//flViewScale;
+	blobRenderInfo.m_nViewID = 0; // We assume that the main view is 0 so we can use high res blobs
+
+	//pClientRenderable.re
+	CMatRenderContextPtr pRenderContext(materials);
+
+	//PortalMatrixList_t portalMatrixList;
+
+	RENDERER_CLASS::setCalcSignFunc(calcSign);
+	RENDERER_CLASS::setCalcSign2Func(calcSign2);
+	RENDERER_CLASS::setCalcCornerFunc(CALC_CORNER_NORMAL_COLOR_UV_TAN_CI_SIZE, calcCornerNormalColorUVTan);
+	RENDERER_CLASS::setCalcVertexFunc(calcVertexNormalNTexCoord4); // HACKHACK: This is blob specific!
+	RENDERER_CLASS::setCalcCornerSIMDFunc(CALC_CORNER_NORMAL_COLOR_UV_TAN_CI_SIZE, calcCornerNormalColorUVTan_SIMD);
+
+	//Blobulator::RenderBlob(true, pRenderContext, pMaterial, blobRenderInfo, NULL, 0, g_SurfaceRenderParticles.Base(), g_SurfaceRenderParticles.Count());
+}
+
+void Surface_SafeLightCubeUpdate(const Vector& vecRenderOrigin, Vector4D* cachedCubeColours)
+{
+	// We sometimes get an invalid ambient lightcube for the isosurface sample point, this func smooths over that
+	// FIXME: this is probably to do with sampling at invalid locations
+	// FIXME: we need more complex lighting data for isosurfaces anyway
+	//        (per-vertex light sample indices ala skinning, or UVWs into a light sample texture)
+
+	Vector boxColors[6];
+	engine->ComputeLightingCube(vecRenderOrigin, false, boxColors);
+
+	// Are we trying to sample outside the world?
+	bool invalidOrigin = enginetrace->PointOutsideWorld(vecRenderOrigin);
+
+	for (int i = 0; i < 6; i++)
+	{
+		if (!IsFinite(boxColors[i].x) || !IsFinite(boxColors[i].y) || !IsFinite(boxColors[i].z))
+		{
+			DevWarning("Isosurface lighting cube with infinite values!\n%s",
+				invalidOrigin ? "(lighting origin is !OUTSIDE! the world)\n" : "");
+			return;
+		}
+	}
+
+	for (int i = 0; i < 6; i++)
+	{
+		if (boxColors[i].x < -0.1f || boxColors[i].y < -0.1f || boxColors[i].z < -0.1f)
+		{
+			DevWarning("Isosurface lighting cube negative: %f %f %f\n%s", boxColors[i].x, boxColors[i].y, boxColors[i].z,
+				invalidOrigin ? "(lighting origin is !OUTSIDE! the world)\n" : "");
+		}
+
+		cachedCubeColours[i].AsVector3D() = Lerp(clamp(2.0f * gpGlobals->frametime, 0.0f, 1.0f), cachedCubeColours[i].AsVector3D(), boxColors[i]);
+	}
+
+	bool bBadLightCube = false;
+	for (int i = 0; i < 6; i++)
+	{
+		if (!IsFinite(cachedCubeColours[i].x) || !IsFinite(cachedCubeColours[i].y) || !IsFinite(cachedCubeColours[i].z) ||
+			(cachedCubeColours[i].x < -0.01f) || (cachedCubeColours[i].y < -0.01f) || (cachedCubeColours[i].z < -0.01f))
+		{
+			DevWarning("Isosurface lighting cube bad. Resetting.\n%s",
+				invalidOrigin ? "(lighting origin is !OUTSIDE! the world)\n" : "");
+			bBadLightCube = true;
+			break;
+		}
+	}
+
+	if (bBadLightCube)
+	{
+		memset(cachedCubeColours, 0, sizeof(cachedCubeColours));
+	}
+}
+#endif
+
+#if 0//def USE_BLOBULATOR
 
 ConVar r_surface_draw_isosurface( "r_surface_draw_isosurface", "1", 0, "Draws the surface as an isosurface" );
 

@@ -299,11 +299,17 @@ void CFuelBarrelProp::Precache( void )
 {
 	BaseClass::Precache();
 
-	PrecacheModel( STRING( m_BasePiece ) );
+	if (NULL_STRING != m_BasePiece)
+	{
+		PrecacheModel( STRING( m_BasePiece ) );
+	}
 
 	for ( int i = 0; i < MAX_FLYING_PIECES; i++ )
 	{
-		PrecacheModel( STRING( m_FlyingPiece[i] ) );
+		if (NULL_STRING != m_FlyingPiece[i])
+		{
+			PrecacheModel( STRING( m_FlyingPiece[i] ) );
+		}
 	}
 	if ( NULL_STRING != m_DetonateParticles )
 	{
@@ -519,7 +525,7 @@ void CFuelBarrelProp::Detonate( void )
 		const float flDamageAmount = fuel_barrel_damage_amount.GetFloat();
 		const float flDamageRadius = fuel_barrel_damage_radius.GetFloat();
 		const Vector vecBlastForce = vec3_origin;
-		CTakeDamageInfo info( this, m_hAttacker, vecBlastForce, vecPosition, flDamageAmount, DMG_BLAST );
+		CTakeDamageInfo info( this, m_hAttacker, vecBlastForce, vecPosition, flDamageAmount, DMG_BLAST, TERROR_DMG_CUSTOM_EXPLOSIVE_BARREL );
 		RadiusDamage( info, vecPosition, flDamageRadius, CLASS_NONE, this );
 	}
 
@@ -577,6 +583,7 @@ void CFuelBarrelProp::Detonate( void )
 		const Vector vecVelocity = vec3_origin;
 
 		inferno->SetMaxFlames( nMaxFires );
+		inferno->SetCustomDamageType( TERROR_DMG_CUSTOM_EXPLOSIVE_BARREL );
 		inferno->StartBurning( vecPosition, vecNormal, vecVelocity );
 	}
 

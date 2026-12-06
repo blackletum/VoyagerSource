@@ -10,12 +10,16 @@
 #pragma once
 #endif
 
+#include "c_baseanimating.h"
 #include "player_pickup.h" 
 
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-class C_BreakableProp : public C_BaseAnimating, public CDefaultPlayerPickupVPhysics
+class C_BreakableProp : public C_BaseAnimating
+#ifndef HL2_CLIENT_DLL
+	, public CDefaultPlayerPickupVPhysics
+#endif
 {
 public:
 	DECLARE_CLASS( C_BreakableProp, C_BaseAnimating );

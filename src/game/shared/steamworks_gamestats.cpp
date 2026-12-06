@@ -6,7 +6,7 @@
 
 #include "cbase.h"
 
-#if !defined( _GAMECONSOLE )
+#if !defined( _GAMECONSOLE ) && !defined(NO_STEAM)
 
 #include "cdll_int.h"
 #include "tier2/tier2.h"

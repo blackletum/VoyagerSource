@@ -10,7 +10,7 @@
 #include "achievementmgr.h"
 #include "baseachievement.h"
 
-#ifdef GAME_DLL
+#if 0//def GAME_DLL//theaperturecat
 
 #include "basegrenade_shared.h"
 

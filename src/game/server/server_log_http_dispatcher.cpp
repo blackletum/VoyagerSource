@@ -13,7 +13,7 @@
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
-
+#ifndef NO_STEAM
 //
 // Support driving HTTP log fully from the client too
 //
@@ -441,3 +441,4 @@ void CServerLogDestination::Steam_OnHTTPRequestCompleted( HTTPRequestCompleted_t
 		pISteamHTTP->ReleaseHTTPRequest( p->m_hRequest );
 	m_hHTTPRequestHandle = NULL;
 }
+#endif

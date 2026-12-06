@@ -1324,10 +1324,14 @@ void CNPC_BlobTiny::AcidSplashTouch( CBaseEntity *pOther )
 		filter.MakeReliable();
 		filter.AddRecipient( static_cast< CBasePlayer*>( pOther ) );
 
-		UserMessageBegin( filter, "AcidSplash" );
-		WRITE_FLOAT( gpGlobals->curtime );
-		WRITE_FLOAT( 0.5f );
-		MessageEnd();
+		//UserMessageBegin( filter, "AcidSplash" );
+		//WRITE_FLOAT( gpGlobals->curtime );
+		//WRITE_FLOAT( 0.5f );
+		//MessageEnd();
+
+		//CUsrMsg_AcidSplash msg; theaperturecat
+		//msg.set_dummy(0);
+		//SendUserMessage(filter, UM_AcidSplash, msg);
 	}
 
 	// Apply damage to target

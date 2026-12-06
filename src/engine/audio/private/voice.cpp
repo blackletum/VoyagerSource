@@ -35,8 +35,9 @@ extern IVEngineClient *engineClient;
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
-
+#ifndef NO_STEAM
 static CSteamAPIContext g_SteamAPIContext;
+#endif
 static CSteamAPIContext *steamapicontext = NULL;
 
 void Voice_EndChannel( int iChannel );
@@ -866,13 +867,13 @@ bool Voice_Init(const char *pCodecName, int iVersion )
 	{
 		Msg( "Unable to initialize DirectSoundCapture. You won't be able to speak to other players." );
 	}
-
+#ifndef NO_STEAM
 	if ( steamapicontext == NULL )
 	{
 		steamapicontext = &g_SteamAPIContext;
 		steamapicontext->Init();
 	}
-	
+#endif
 	EngineVGui()->UpdateProgressBar( PROGRESS_DEFAULT );
 
 	// Get the codec.

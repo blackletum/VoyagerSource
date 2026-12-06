@@ -589,7 +589,7 @@ void CGlowOverlay::RestoreSkyOverlayData( int iRestoreFromSlot )
 		if( !pOverlay->m_bActivated || !pOverlay->m_bDirectional || !pOverlay->m_bInSky )
 			continue;
 
-		pOverlay->m_skyObstructionScale[0] = pOverlay->m_skyObstructionScaleBackups[iRestoreFromSlot];
+		pOverlay->m_skyObstructionScale[0] = pOverlay->m_skyObstructionScaleBackups[iRestoreFromSlot];//theaperturecat fixme
 	}
 }
 

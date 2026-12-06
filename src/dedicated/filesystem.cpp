@@ -30,7 +30,7 @@ extern IBaseFileSystem *g_pBaseFileSystemSteam;
 
 // We have two CBaseFilesystem objects, stdio and steam, so we have to manage the
 // BaseFileSystem() accessor ourselves.
-#ifdef _WIN32
+#if defined(_WIN32)
 CBaseFileSystem *BaseFileSystem_Steam( void );
 CBaseFileSystem *BaseFileSystem_Stdio( void );
 static CBaseFileSystem *s_pBaseFileSystem = NULL;
@@ -44,8 +44,8 @@ CBaseFileSystem *BaseFileSystem( void )
 // people being able to get a pointer to a FILESYSTEM_INTERFACE_VERSION stdio interface
 void* FileSystemFactory(const char *pName, int *pReturnCode)
 {
-#ifdef _WIN32
-	if ( CommandLine()->FindParm( "-steam" ) )
+#if  defined(_WIN32) && !defined (NO_STEAM)
+	if ( CommandLine()->FindParm( "-steam" ) )//kill basefilesystem_steam
 	{
 		s_pBaseFileSystem = BaseFileSystem_Steam();
 		if ( !Q_stricmp(pName, FILESYSTEM_INTERFACE_VERSION ) )

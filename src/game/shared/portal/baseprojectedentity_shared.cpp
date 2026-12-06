@@ -257,10 +257,10 @@ void CBaseProjectedEntity::RecursiveProjection( bool bShouldSpawn, CBaseProjecto
 			}
 		}
 		// FIXME: Bring this back for DLC2
-		//else if ( engine->HasPaintmap() )
-		//{
-		//	//TestForReflectPaint();
-		//}
+		else if ( engine->HasPaintmap() )
+		{
+			TestForReflectPaint();
+		}
 		else if( m_hChildSegment.Get() != NULL )
 		{
 #if defined( GAME_DLL ) //TODO: Set dormant on the client
@@ -336,10 +336,10 @@ void CBaseProjectedEntity::TestForProjectionChanges( void )
 
 		// FIXME: Bring this back for DLC2
 		// check for reflect paint
-		/*if ( engine->HasPaintmap() )
+		if ( engine->HasPaintmap() )
 		{
 			TestForReflectPaint();
-		}*/
+		}
 #if defined( GAME_DLL )
 		/*else*/ if( pChild )
 		{

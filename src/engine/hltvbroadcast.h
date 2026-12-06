@@ -88,7 +88,7 @@ protected:
 			*( int32* )( this->GetBasePointer() ) = this->GetNumBytesWritten() - sizeof( int32 ); 
 		}
 	};
-
+//#ifndef NO_STEAM
 	class CHttpCallback : public CCallbackBase
 	{
 	public:
@@ -109,7 +109,7 @@ protected:
 		CUtlString m_Resource;
 		const CEngineGotvSyncPacket *m_pProtobufMsgForGCUponSuccess;
 	};
-
+//#endif
 	enum ConstEnum_t { INVALID_OFFSET  = 0x7FFFFFFF };
 	// contiguous block that will go into the final broadcast stream. Snips can be recorded out of order and then reconstituted
 	struct Snip_t

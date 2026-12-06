@@ -21,8 +21,8 @@ ConVar draw_paint_particle_stream( "draw_paint_particle_stream", "0", FCVAR_CHEA
 
 //extern ConVar sv_limit_paint;
 // FIXME: Bring this back for DLC2
-#define paintgun_blobs_per_second	40.f//extern ConVar paintgun_blobs_per_second;
-#define paintgun_ammo_type 0 //extern ConVar paintgun_ammo_type;
+extern ConVar paintgun_blobs_per_second;
+extern ConVar paintgun_ammo_type;
 
 
 static void ChangePaintColor( PaintPowerType power )
@@ -89,8 +89,7 @@ extern float	g_verticalBob;
 void C_WeaponPaintGun::Precache( void )
 {
 	PrecacheParticleSystem( "paint_splat_bounce_01" );
-	// FIXME: Bring back for DLC2
-	//PrecacheParticleSystem( "paint_splat_reflect_01" );
+	PrecacheParticleSystem( "paint_splat_reflect_01" );
 	PrecacheParticleSystem( "paint_splat_speed_01" );
 	PrecacheParticleSystem( "paint_splat_erase_01" );
 
@@ -102,7 +101,7 @@ void C_WeaponPaintGun::Spawn( void )
 	BaseClass::Spawn();
 
 	m_flLastThinkTime = gpGlobals->curtime;
-	m_flAccumulatedTime = 1.0f/paintgun_blobs_per_second;
+	m_flAccumulatedTime = 1.0f/paintgun_blobs_per_second.GetInt();
 	m_nBlobRandomSeed = 0;
 
 	SetNextThink( CLIENT_THINK_ALWAYS );
@@ -508,7 +507,7 @@ void C_WeaponPaintGun::CyclePaintPower( bool bForward )
 
 int C_WeaponPaintGun::GetPaintAmmo() const
 {
-	if( paintgun_ammo_type == 2 && m_nCurrentColor >= 0 && m_nCurrentColor < PAINT_POWER_TYPE_COUNT)
+	if( paintgun_ammo_type.GetInt() == 2 && m_nCurrentColor >= 0 && m_nCurrentColor < PAINT_POWER_TYPE_COUNT)
 	{
 		return m_PaintAmmoPerType[m_nCurrentColor];
 	}
@@ -528,8 +527,8 @@ static void NextPaint()
 		pPaintGun->CyclePaintPower( true );
 	}
 }
-// FIXME: Bring this back for DLC2
-//static ConCommand nextpaint( "nextpaint", NextPaint );
+
+static ConCommand nextpaint( "nextpaint", NextPaint );
 
 
 static void PrevPaint()
@@ -544,15 +543,15 @@ static void PrevPaint()
 		pPaintGun->CyclePaintPower( false );
 	}
 }
-// FIXME: Bring this back for DLC2
-//static ConCommand prevpaint( "prevpaint", PrevPaint );
+
+static ConCommand prevpaint( "prevpaint", PrevPaint );
 
 
 static void ChangePaintTo( const CCommand& args )
 {
 	if ( args.ArgC() != 2 )
 	{
-		DevMsg("changepaintto bounce,speed,portal");// FIXME: Bring back for DLC2 ,reflect");
+		DevMsg("changepaintto bounce,reflect,speed,portal");
 		return;
 	}
 
@@ -568,11 +567,9 @@ static void ChangePaintTo( const CCommand& args )
 	{
 		ChangePaintColor( PORTAL_POWER );
 	}
-	// FIXME: Bring back for DLC2
-	/*else if ( V_stricmp( args[1], "reflect" ) == 0 )
+	else if ( V_stricmp( args[1], "reflect" ) == 0 )
 	{
 		ChangePaintColor( REFLECT_POWER );
-	}*/
+	}
 }
-// FIXME: Bring this back for DLC2
-//static ConCommand changepaintto("changepaintto", ChangePaintTo );
+static ConCommand changepaintto("changepaintto", ChangePaintTo );

@@ -90,11 +90,14 @@
 #include "playerdecals_signature.h"
 #endif
 
+#ifdef PORTAL2
+#include "portal_grabcontroller_shared.h"
+#endif
+
 #include "CegClientWrapper.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
-#include <portal_grabcontroller_shared.h>
 
 
 ConVar autoaim_max_dist( "autoaim_max_dist", "2160" ); // 2160 = 180 feet
@@ -510,6 +513,7 @@ inline bool ShouldRunCommandsInContext( const CCommandContext *ctx )
 
 CBasePlayer* CBasePlayer::GetPlayerBySteamID( const CSteamID &steamID )
 {
+#ifndef NO_STEAM
 	CSteamID steamIDPlayer;
 	for ( int i = 1; i <= gpGlobals->maxClients; i++ )
 	{
@@ -522,6 +526,7 @@ CBasePlayer* CBasePlayer::GetPlayerBySteamID( const CSteamID &steamID )
 		if ( steamIDPlayer == steamID )
 			return pPlayer;
 	}
+#endif
 	return NULL;
 }
 
@@ -6925,6 +6930,7 @@ bool CBasePlayer::ClientCommand( const CCommand &args )
 		}
 		return true;
 	}
+#ifndef NO_STEAM
 	else if ( stricmp( cmd, "cameraman_request" ) == 0 )
 	{
 		CSteamID steamID;
@@ -6938,6 +6944,7 @@ bool CBasePlayer::ClientCommand( const CCommand &args )
 			}
 		}
 	}
+#endif
 	else if ( stricmp( cmd, "cameraman_ui_state" ) == 0 )
 	{
 		if ( GetTeamNumber() != TEAM_SPECTATOR )

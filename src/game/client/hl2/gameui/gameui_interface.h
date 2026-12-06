@@ -19,7 +19,7 @@
 #include "scaleformui/scaleformui.h"
 #endif
 
-#include "uicomponents/uicomponent_common.h"
+//#include "uicomponents/uicomponent_common.h"
 
 #if defined(_PS3)
 	#define BACKGROUND_MUSIC_FILENAME "gamestartup.ps3.wav"
@@ -215,10 +215,10 @@ public:
 	void RegisterGameUIStateListener(ICSGOGameUIStateListener *pListener);
 	void UnregisterGameUIStateListener(ICSGOGameUIStateListener *pListener);
 // #endif // PANORAMA_ENABLE 
-	CUtlVector< IUiComponentGlobalInstanceBase * > & GetUiComponents()
-	{
-		return m_arrUiComponents;
-	}
+	//CUtlVector< IUiComponentGlobalInstanceBase * > & GetUiComponents()
+	//{
+	//	return m_arrUiComponents;
+	//}
 
 
 #if PANORAMA_ENABLE
@@ -305,7 +305,7 @@ private:
 	bool m_bPanoramaEnabled;
 	CUtlVector< panorama::IUIWindow* > m_arrPanoramaWindows;
 
-	CUtlVector< IUiComponentGlobalInstanceBase * > m_arrUiComponents;
+	//CUtlVector< IUiComponentGlobalInstanceBase * > m_arrUiComponents;
 
 };
 

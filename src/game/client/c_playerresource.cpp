@@ -202,7 +202,7 @@ void C_PlayerResource::UpdateXuids( void )
 			{
 				// Preloading medium/small avatar images
 				CSteamID steamID( newXuid );
-#if 0//theaperturecat fixme
+#ifdef CSTRIKE15//theaperturecat fixme
 				g_AvatarImageMgr.GetMediumSteamAvatar( steamID );
 				g_AvatarImageMgr.GetSmallSteamAvatar( steamID );
 #endif
@@ -418,11 +418,14 @@ bool Helper_ShouldSanitizePlayerName( CSteamID steamID )
 		return false;
 
 	steamIDLocal.SetAccountID( steamID.GetAccountID() );
+#ifndef NO_STEAM
 	// If steam is unavailable, assume this player is not a friend and error on the side of hiding names
 	// PERF: We need a game side cache for this IPC call
 	bool bIsFriend = steamapicontext && steamapicontext->SteamFriends() && steamIDLocal.IsValid() &&
 		steamapicontext->SteamFriends()->HasFriend( steamIDLocal, k_EFriendFlagImmediate );
-
+#else
+	bool bIsFriend = false;
+#endif
 	return !bIsFriend;
 }
 
@@ -432,8 +435,11 @@ char const * Helper_GetFriendPersonaNameSanitized( CSteamID steamID )
 	{
 		return g_staticPlayerNames.GetName( steamID.GetAccountID() % ( MAX_PLAYERS + 1 ) );
 	}
-
+#ifndef NO_STEAM
 	return steamapicontext->SteamFriends()->GetFriendPersonaName( steamID );
+#else
+	return "";
+#endif
 }
 
 

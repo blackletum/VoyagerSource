@@ -124,8 +124,8 @@ public:
 
 	void FirePortal1( void );
 	void FirePortal2( void );
-	PortalPlacementResult_t FirePortal( bool bPortal2, Vector *pVector = 0 );
-	bool TraceFirePortal( const Vector &vTraceStart, const Vector &vDirection, bool bPortal2, PortalPlacedBy_t ePlacedBy, TracePortalPlacementInfo_t &placementInfo );
+	PortalPlacementResult_t FirePortal( bool bPortal2, Vector *pVector = 0, bool bTest = false);
+	bool TraceFirePortal( const Vector &vTraceStart, const Vector &vDirection, bool bPortal2, PortalPlacedBy_t ePlacedBy, TracePortalPlacementInfo_t &placementInfo, bool bTest );
 
 	void PortalPlaced( void ) {}
 
@@ -195,7 +195,19 @@ protected:
 	CUtlReference<CNewParticleEffect>	m_hPortalGunEffectHoldingFP;
 	CUtlReference<CNewParticleEffect>	m_hPortalGunEffectHoldingTP;
 
+	float m_bCanPlacePortal1OnThisSurface;
+	float m_bCanPlacePortal2OnThisSurface;
+
 public:
+
+	bool GetPortal1Placablity()
+	{
+		return m_bCanPlacePortal1OnThisSurface;
+	}
+	bool GetPortal2Placablity()
+	{
+		return m_bCanPlacePortal2OnThisSurface;
+	}
 
 	virtual void	OnPreDataChanged( DataUpdateType_t updateType );
 	virtual void	OnDataChanged( DataUpdateType_t updateType );

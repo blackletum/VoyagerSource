@@ -90,7 +90,11 @@ vcollide_t* CM_VCollideForModel( int modelindex, const model_t* pModel, float fl
 // gets a virtual physcollide for a displacement
 CPhysCollide *CM_PhysCollideForDisp( int index );
 int			CM_SurfacepropsForDisp( int index );
-void		CM_CreateDispPhysCollide( dphysdisp_t *pDispLump, int dispLumpSize );
+#ifdef STRATA_SOURCE_SUPPORT
+void		CM_CreateDispPhysCollide( dphysdisp_t *pDispLump, int dispLumpSize, int lumpVer);
+#else
+void		CM_CreateDispPhysCollide( dphysdisp_t* pDispLump, int dispLumpSize);
+#endif
 void		CM_DestroyDispPhysCollide();
 
 void		CM_WorldSpaceCenter( ICollideable *pCollideable, Vector *pCenter );

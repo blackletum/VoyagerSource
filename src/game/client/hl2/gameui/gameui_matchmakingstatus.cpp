@@ -11,6 +11,7 @@
 #include "gameui/basepanel.h"
 #include "gameui/modinfo.h"
 #include "matchmaking/imatchframework.h"
+#include "vgui/iLocalize.h"
 //#include "uicomponents/uicomponent_friendslist.h"
 
 #ifdef PANORAMA_ENABLE

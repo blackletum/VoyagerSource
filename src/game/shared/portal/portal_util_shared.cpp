@@ -53,8 +53,7 @@ ConVar sv_use_transformed_collideables("sv_use_transformed_collideables", "1", F
 
 ConVar portal_trace_shrink_ray_each_query("portal_trace_shrink_ray_each_query", "0", FCVAR_REPLICATED | FCVAR_CHEAT );
 ConVar portal_beamtrace_optimization ("portal_beamtrace_optimization", "1", FCVAR_REPLICATED | FCVAR_CHEAT );
-// FIXME: Bring this back for DLC2
-//ConVar reflect_paint_vertical_snap( "reflect_paint_vertical_snap", "1", FCVAR_REPLICATED | FCVAR_DEVELOPMENTONLY );
+ConVar reflect_paint_vertical_snap( "reflect_paint_vertical_snap", "1", FCVAR_REPLICATED | FCVAR_DEVELOPMENTONLY );
 
 extern ConVar portal_clone_displacements;
 
@@ -2923,7 +2922,7 @@ bool UTIL_Paint_Reflect( const trace_t& tr, Vector& vStart, Vector& vDir, PaintP
 				vDir = vecReflect.Normalized();
 
 				// FIXME: Bring this back for DLC2
-				//if ( reflect_paint_vertical_snap.GetBool() )
+				if ( reflect_paint_vertical_snap.GetBool() )
 				{
 					float flDot = DotProduct( tr.plane.normal, Vector(0.f,0.f,1.f) );
 

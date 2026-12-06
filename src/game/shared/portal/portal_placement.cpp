@@ -296,6 +296,7 @@ bool TraceBumpingEntities( const Vector &vStart, const Vector &vEnd, trace_t &tr
 
 bool TracePortalCorner( const CProp_Portal *pIgnorePortal, const Vector &vOrigin, const Vector &vCorner, const Vector &vForward, PortalPlacedBy_t ePlacedBy, ITraceFilter *pTraceFilterPortalShot, trace_t &tr, bool &bSoftBump )
 {
+	bSoftBump = false;//theaperturecat
 	Vector vOriginToCorner = vCorner - vOrigin;
 
 	// Check for surface edge
@@ -413,7 +414,7 @@ bool TracePortalCorner( const CProp_Portal *pIgnorePortal, const Vector &vOrigin
 				if( cornerTrace.DidHit() && !IsNoPortalMaterial( cornerTrace ) )
 				{
 					float fBadAngle = 0.0f;
-					float fGoodAngle = 90.0f; 
+					float fGoodAngle = 90.0f * (M_PI_F / 180.0f);;
 					for( int i = 0; i != 10; ++i ) //we'd like a delta of less than 0.1 degrees. And the deltas are predictable. 90, 45, 22.5, 11.25, 5.625, 2.8125, 1.40625, 0.703125, 0.3515625, 0.17578125, 0.087890625
 					{
 						float fTestAngle = (fBadAngle + fGoodAngle) * 0.5f;
@@ -759,7 +760,11 @@ bool FitPortalOnSurface( const CProp_Portal *pIgnorePortal, Vector &vOrigin, con
 
 	case 2:
 		{
-			if ( sFitData[ piIntersectionIndex[ 0 ] ].ptIntersectionPoint == sFitData[ piIntersectionIndex[ 1 ] ].ptIntersectionPoint )
+#if 0
+		if (sFitData[piIntersectionIndex[0]].ptIntersectionPoint == sFitData[piIntersectionIndex[1]].ptIntersectionPoint)
+			#else
+		if(VectorsAreEqual(sFitData[piIntersectionIndex[0]].ptIntersectionPoint, sFitData[piIntersectionIndex[1]].ptIntersectionPoint, FLT_EPSILON))//theaperturecat check
+#endif
 			{
 				return false;
 			}
@@ -1011,8 +1016,13 @@ bool FitPortalOnSurface( const CProp_Portal *pIgnorePortal, Vector &vOrigin, con
 
 				for ( int iIntersection = 0; iIntersection < 3; ++iIntersection )
 				{
+					
 					// Invalidate corners that were closer to the intersection line
+#if 0
 					if ( pfBumpDistance[ iIntersection ] != pfBumpDistance[ iLargestBump ] )
+#else
+					if(!FloatsAreEqual(pfBumpDistance[iIntersection], pfBumpDistance[iLargestBump], FLT_EPSILON))//theaperturecat
+#endif
 					{
 						sFitData[ piIntersectionIndex[ iIntersection ] ].bCornerIntersection = false;
 						--iIntersectionCount;
@@ -1581,7 +1591,7 @@ PortalPlacementResult_t VerifyPortalPlacement( const CProp_Portal *pIgnorePortal
 	}
 
 	// Is a floor being moved to another floor
-	if ( pIgnorePortal->IsFloorPortal() && vForward.z > 0.8f )
+	if ( pIgnorePortal && pIgnorePortal->IsFloorPortal() && vForward.z > 0.8f )
 	{
 		// Is it being moved close by
 		if ( pIgnorePortal->GetAbsOrigin().DistToSqr( vOrigin ) < ( fHalfWidth * fHalfWidth + fHalfHeight * fHalfHeight ) )

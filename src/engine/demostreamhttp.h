@@ -145,6 +145,7 @@ protected:
 	};
 	friend class CPendingRequest;
 
+
 	class CSyncRequest : public CPendingRequest
 	{
 		int m_nResync;

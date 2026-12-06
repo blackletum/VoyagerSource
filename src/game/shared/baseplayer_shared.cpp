@@ -73,9 +73,9 @@
 #include "decals.h"
 #include "obstacle_pushaway.h"
 #include "igamemovement.h"
-
-#include <portal_grabcontroller_shared.h>
-
+#ifdef PORTAL2
+#include "portal_grabcontroller_shared.h"
+#endif
 #ifdef SIXENSE
 #include "sixense/in_sixense.h"
 #endif

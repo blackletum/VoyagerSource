@@ -133,6 +133,7 @@ static ControllerAnalogActionHandle_t g_ControllerCameraHandle;
 
 static bool InitControllerTables()
 {
+#ifndef NO_STEAM
 	for ( int i = 0; i < ARRAYSIZE( g_ControllerDigitalGameActions ); ++i )
 	{
 		const char *action = g_ControllerDigitalGameActions[ i ];
@@ -157,6 +158,9 @@ static bool InitControllerTables()
 	g_ControllerCameraHandle = steamapicontext->SteamController()->GetAnalogActionHandle( "Camera" );
 
 	return true;
+#else
+	return false;
+#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -183,7 +187,7 @@ void CInput::SteamControllerMove( float flFrametime, CUserCmd *cmd )
 	prevControls = curControls;
 
 	g_pInputSystem->SetSteamControllerMode( curControls );
-	
+#ifndef NO_STEAM
 	if ( !steamapicontext || !steamapicontext->SteamController() )
 	{
 		return;
@@ -297,4 +301,5 @@ void CInput::SteamControllerMove( float flFrametime, CUserCmd *cmd )
 	}
 
 	engine->SetViewAngles( viewangles );
+#endif
 }

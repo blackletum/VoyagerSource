@@ -3531,26 +3531,6 @@ void C_BaseEntity::OnLatchInterpolatedVariables( int flags )
 {
 	float changetime = GetLastChangeTime( flags );
 
-	if (entindex() == 164)
-	{
-		static int latchCount = 0;
-
-		DevMsg(
-			"[LATCH] #%d flags=0x%x "
-			"curtime=%.5f animtime=%.5f oldanimtime=%.5f "
-			"changetime=%.5f predictable=%d clientcreated=%d "
-			"\n",
-			++latchCount,
-			flags,
-			gpGlobals->curtime,
-			GetAnimTime(),
-			m_flOldAnimTime,
-			changetime,
-			GetPredictable(),
-			IsClientCreated()
-		);
-	}
-
 	bool bUpdateLastNetworkedValue = !(flags & INTERPOLATE_OMIT_UPDATE_LAST_NETWORKED) ? true : false;
 
 	PREDICTION_TRACKVALUECHANGESCOPE_ENTITY( this, bUpdateLastNetworkedValue ? "latch+net" : "latch" );

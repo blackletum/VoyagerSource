@@ -52,12 +52,12 @@ private:
 	CUtlReference<CNewParticleEffect> m_pTubeSecondaryModifier;
 };
 
-STUB_WEAPON_CLASS_IMPLEMENT( weapon_flamethrower, C_WeaponFlamethrower );
-
 IMPLEMENT_CLIENTCLASS_DT( C_WeaponFlamethrower, DT_WeaponFlamethrower, CWeaponFlamethrower )
 	RecvPropBool( RECVINFO( m_bFiringSecondary ) ),
 	RecvPropBool( RECVINFO( m_bFiringPrimary ) ),
 END_RECV_TABLE()
+
+STUB_WEAPON_CLASS_IMPLEMENT(weapon_flamethrower, C_WeaponFlamethrower);
 
 //-----------------------------------------------------------------------------
 // Constructor

@@ -1103,7 +1103,7 @@ void CC_Player_PhysSwap( void )
 			// Tell the client to stop selecting weapons
 			engine->ClientCommand( UTIL_GetCommandClient()->edict(), "cancelselect" );
 
-			const char *strWeaponName = pWeapon->GetName();
+			const char *strWeaponName = pWeapon->GetWpnData().GetClassName();
 
 			if ( !Q_stricmp( strWeaponName, "weapon_physcannon" ) )
 			{

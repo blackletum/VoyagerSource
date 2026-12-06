@@ -7,7 +7,7 @@
 
 #include "cbase.h"
 
-#ifdef GAME_DLL
+#if 0//def GAME_DLL//theaperturecat
 
 #include "achievementmgr.h"
 #include "baseachievement.h"

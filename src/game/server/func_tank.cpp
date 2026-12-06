@@ -30,7 +30,7 @@
 #if !defined( CSTRIKE15 )
 #include "grenade_beam.h"
 #include "ai_behavior_functank.h"
-#ifdef HL2
+#ifdef HL2_DLL
 #include "weapon_rpg.h"
 #endif
 #endif
@@ -138,7 +138,7 @@ private:
 //-----------------------------------------------------------------------------
 // Laser dot control
 //-----------------------------------------------------------------------------
-CBaseEntity* CreateLaserDot(const Vector& origin, CBaseEntity* pOwner, bool bVisibleDot);
+//CBaseEntity* CreateLaserDot(const Vector& origin, CBaseEntity* pOwner, bool bVisibleDot);
 void SetLaserDotTarget(CBaseEntity* pLaserDot, CBaseEntity* pTarget);
 void EnableLaserDot(CBaseEntity* pLaserDot, bool bEnable);
 

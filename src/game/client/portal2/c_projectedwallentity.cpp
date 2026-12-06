@@ -750,6 +750,7 @@ bool C_ProjectedWallEntity::InitMaterials( void )
 	static char * paintMaterialNameStrings[] =
 	{
 		"",
+		"_reflect",
 		"_speed", // FIXME: Bring this back for DLC2 "_reflect",
 		"_speed",
 		"_portal"

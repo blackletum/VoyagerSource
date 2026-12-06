@@ -76,8 +76,8 @@ $Project
 			$File	"$SRCDIR\game\shared\hl2\citadel_effects_shared.h"
 			$File	"hl2\env_speaker.cpp"
 			$File	"hl2\func_recharge.cpp"
-			$File	"hl2\func_tank.cpp"
-			$File	"hl2\func_tank.h"
+			//$File	"hl2\func_tank.cpp" csgo has its own one
+			//$File	"hl2\func_tank.h"
 			$File	"hl2\hl2_eventlog.cpp"
 			$File	"$SRCDIR\game\shared\hl2\hl2_gamerules.cpp"
 			$File	"$SRCDIR\game\shared\hl2\hl2_gamerules.h"

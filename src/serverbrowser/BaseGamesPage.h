@@ -132,9 +132,9 @@ public:
 	{
 		return false; // m_pQuickListCheckButton ? m_pQuickListCheckButton->IsSelected() : false;
 	}
-
+#ifndef NO_STEAM
 	STEAM_CALLBACK( CBaseGamesPage, OnFavoritesMsg, FavoritesListChanged_t, m_CallbackFavoritesMsg );
-
+#endif
 	// applies games filters to current list
 	void ApplyGameFilters();
 

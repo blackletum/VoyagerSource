@@ -1308,7 +1308,7 @@ void InitStartupScreen()
 	ITexture *pTexture = materials->FindTexture( filename, TEXTURE_GROUP_OTHER );
 	CMatRenderContextPtr pRenderContext( g_pMaterialSystem );
 	pRenderContext->SetNonInteractiveTempFullscreenBuffer( pTexture, MATERIAL_NON_INTERACTIVE_MODE_STARTUP );
-
+//#if 0//theaperturecat
 #if defined( CSTRIKE15 )
 	pTexture = materials->FindTexture( "console/spinner", TEXTURE_GROUP_OTHER );
 	pRenderContext->SetNonInteractivePacifierTexture( pTexture, 0.5f, 0.5f, 0.2f );
@@ -1355,6 +1355,10 @@ void InitStartupScreen()
 	pTexture = materials->FindTexture( "vgui/portal2logo", TEXTURE_GROUP_OTHER );
 	pRenderContext->SetNonInteractiveLogoTexture( pTexture, x, y, w, h );
 #endif // CSTRIKE15
+//#else
+	pRenderContext->SetNonInteractivePacifierTexture(NULL, 0, 0, 0);
+	pRenderContext->SetNonInteractiveLogoTexture(NULL, 0, 0, 0, 0);
+//#endif
 }
 
 //-----------------------------------------------------------------------------

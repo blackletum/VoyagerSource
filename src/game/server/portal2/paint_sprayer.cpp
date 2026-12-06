@@ -130,8 +130,7 @@ CPaintSprayer::~CPaintSprayer( void )
 void CPaintSprayer::Precache( void )
 {
 	PrecacheParticleSystem( "paint_splat_bounce_01" );
-	// FIXME: Bring back for DLC2
-	//PrecacheParticleSystem( "paint_splat_reflect_01" );
+	PrecacheParticleSystem( "paint_splat_reflect_01" );
 	PrecacheParticleSystem( "paint_splat_speed_01" );
 	PrecacheParticleSystem( "paint_splat_erase_01" );
 

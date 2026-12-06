@@ -18,6 +18,7 @@
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
+#include <weapons_resource.h>
 
 using namespace vgui;
 
@@ -122,7 +123,7 @@ void CHudAmmo::UpdatePlayerAmmo( C_BasePlayer *player )
 	C_BaseCombatWeapon *wpn = player ? player->GetActiveWeapon() : NULL;
 
 	hudlcd->SetGlobalStat( "(weapon_print_name)", wpn ? wpn->GetPrintName() : " " );
-	hudlcd->SetGlobalStat( "(weapon_name)", wpn ? wpn->GetName() : " " );
+	hudlcd->SetGlobalStat( "(weapon_name)", wpn ? wpn->GetWpnData().GetClassName() : " ");
 
 	if ( !wpn || !player || !wpn->UsesPrimaryAmmo() )
 	{

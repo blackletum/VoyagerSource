@@ -2693,7 +2693,7 @@ void C_BaseAnimating::CalculateIKLocks( float currentTime )
 		}
 	}
 
-#if defined( HL2_CLIENT_DLL )
+#if 0//defined( HL2_CLIENT_DLL )// theaperturecat
 	if (minHeight < FLT_MAX)
 	{
 		input->AddIKGroundContactInfo( entindex(), minHeight, maxHeight );
@@ -6313,19 +6313,6 @@ void C_BaseAnimating::ResetLatched( void )
 		m_pIk = NULL;
 	}
 
-	if (entindex() == 164)
-	{
-		DevMsg(
-			"[RESET LATCHED] ent=%d curtime=%.5f "
-			"animtime=%.5f cycle=%.5f modelindex=%d\n",
-			entindex(),
-			gpGlobals->curtime,
-			GetAnimTime(),
-			GetCycle(),
-			GetModelIndex()
-		);
-	}
-
 	BaseClass::ResetLatched();
 }
 
@@ -6949,18 +6936,6 @@ void C_BaseAnimating::OnDataChanged( DataUpdateType_t updateType )
 	if ( m_nPrevBody != GetBody() || m_nPrevSkin != GetSkin() )
 	{
 		OnTranslucencyTypeChanged();
-	}
-
-	if (entindex() == 164)
-	{
-		DevMsg(
-			"[DATA CHANGE] updateType=%d modelchanged=%d "
-			"model=%p modelByIndex=%p\n",
-			updateType,
-			modelchanged,
-			GetModel(),
-			modelinfo->GetModel(GetModelIndex())
-		);
 	}
 
 	if ( (updateType == DATA_UPDATE_CREATED) || modelchanged )

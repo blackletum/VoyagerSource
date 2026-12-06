@@ -1,7 +1,6 @@
 # Voyager Source
 Voyager Source aims to combine the best elements of every source engine branch, and all game code, into a single unified build, and to fix many issues with the engine. This project aims to be like Strata Source but open source so anybody can modify the code.
 
-
 ## Planned games
 Currently, voyager source plans support for multiple games, including
 - Portal 2
@@ -10,25 +9,25 @@ Currently, voyager source plans support for multiple games, including
 - Early Dota 2
 - Alien Swarm
 - CSGO
-Currently, only Portal 2 has been fully ported and compiles successfully, but more games will be worked on in the near future.
-If the Left 4 Dead 1/2 source code comes out, that will be integrated as well.
+- Left 4 Dead 2
+Currently, only Portal 2 has been fully ported and compiles successfully, but more games will be worked on in the near future. Episode 3 and HL2 game code compile and partially work, but are extremely buggy.
 
 ## Features
+* **Parts of the TF2 filesystem ported** which allows arbitrary vpk locations and more mount path options.
 * **Several bug fixes**
 * **Visual Studio 2015 to 2026 build support**
 * **VPhysics compiling from source** instead of from a binary blob (a precompiled library)
-Currently only Portal 2 has been fully ported to the engine and compiles out of these games.
+* **VPhysics Box3D** allowing for a far new physics engine and many more physics objects (compared to IVP, a physics library from 2000).
+* **voy_** QOL commands added, allowing for using the Portal 1 quickinfo or enabling paint in a map not compiled with it for example.
+* Fixed localnetworkbackdoor
 
-
-A complete list of planned features is available below
 
 ## Planned features
-This list is subject to change as the branch is developed.
-* Fix VPK loading in filesystem
-* CMake
+A complete list of planned features is available below. Remember that this list is subject to change as the branch is developed.
+* Fix VPK loading in filesystem - partially done, but vpks still load over game dirs
+* CMake - WIP right now
 * Vulkan
 * DX11 support?
-* VPhysics Box3D
 * Model loading for older games might need fixing (like Half Life 2)
 * Cubemap fixes (HDR 3, etc)
 * Port HL2 anniverary edition fixes
@@ -44,22 +43,41 @@ Anyone is welcome to contribute. Simply make a pull request adding a feature, ad
 
 ## Bug reporting
 If you encounter any bugs, report them on github!
-Make sure to report a bug if nobody else has.
+Make sure to only report a bug if nobody else has.
 
-## Building
+## Running
 1. git clone the repo
-2. Create the solution with CreateSolution_portal2.bat
+2. Create the solution with CreateSolution_portal2.bat, if you use an Visual Studio IDE other than 2022 modify the batch file to use that version
+3. Build the solution, currently IFM and SFMObjects have errors, please ignore these since the game will run without them.
+4. As vphysics-box3d uses cmake and VPC has not been replaced as the main engine build system, if you want to compile that you will need to use CMake.
+4. Download the CSGO 2019 platform folder from (This link)[https://drive.google.com/file/d/1D4P7fjZs-BkCDxMaGJHUfMfsqS5vP2Sk/view?usp=sharing] or download it yourself from steam
+5. Extract the platform folder into the game folder in the repo
 
 ## TODO
-* Get EP3 building and working
+* Fix x64
+* Fix some source engine RCEs
+* Finish Strata Source BSP25 Support
+* Fix HL2 GameUI
+* Fix EP3 movement
+* Make unified Voyager game code project
+* Finish NO_STEAM fix
+* Port P2ACE RCE fixes.
+* Port IFM from new leak
+* Panorama
 * Fix puzzlemaker by using P2ACE decomp
 * Fix steam controller support
 * Fix CSGO build - currently a lot of code has been commented out or ifdefed, but some may not be properly ifdefed.
+* Implement final missing vphysics functions
+* Add L4D2 (will take some time as TERROR ifdefs and TERROR GameUI must be ported over)
 
 ## Credits
 * Developers at Valve - For making the source engine
 * Nillerusr - for making source-engine
-* Kisak Strike by SwagSoftware - vphysics fixes and cmake code
+* (Kisak Strike by SwagSoftware)[https://github.com/tupoy-ya/Kisak-Strike]- VPhysics fixes and CMake code
+* (VPhysics Box3D by Asphaltian)[https://github.com/Asphaltian/VPhysics-Box3D] - VPhysics Box3D
+
+
+
 ### Contributors
 And all contributors working on the project including:
 * Pepemimi / Zv

@@ -37,6 +37,9 @@ $Configuration "Debug"
 		$PreprocessorDefinitions		"$BASE;PANORAMA_ENABLE"						[ $PANORAMA_ENABLE ]
 		$PreprocessorDefinitions		"$BASE;SURVIVAL_MODE_ENABLED=1"				[ $SURVIVAL_MODE_ENABLED ]
 
+
+
+
 		// DEVELOPMENT_ONLY is on always in debug builds
 		$PreprocessorDefinitions		"$BASE;DEVELOPMENT_ONLY=1"
 	}
@@ -57,6 +60,8 @@ $Configuration "Release"
 		$PreprocessorDefinitions		"$BASE;PANORAMA_ENABLE"						[ $PANORAMA_ENABLE ]
 		$PreprocessorDefinitions		"$BASE;DEVELOPMENT_ONLY=1"					[ $DEVELOPMENT_ONLY ]
 		$PreprocessorDefinitions		"$BASE;SURVIVAL_MODE_ENABLED=1"				[ $SURVIVAL_MODE_ENABLED ]
+
+		$PreprocessorDefinitions        "$BASE;NO_STEAM"        [$NO_STEAM]
 	}
 }
 

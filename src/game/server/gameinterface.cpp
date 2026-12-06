@@ -1607,7 +1607,7 @@ void CServerGameDLL::Think( bool finalTick )
 		m_fAutoSaveDangerousTime = 0.0f;
 		m_fAutoSaveDangerousMinHealthToCommit = 0.0f;
 	}
-
+#ifndef NO_STEAM
 	// TODO: would have liked this to be totally event driven... currently needs a tick.
 	if ( engine->IsDedicatedServer() && steamgameserverapicontext->SteamHTTP() )
 	{
@@ -1615,12 +1615,14 @@ void CServerGameDLL::Think( bool finalTick )
 		DedicatedServerWorkshop().Update();	
 #endif
 	}
-
+#endif
+#if 0//theaperturecat
 	static ConVarRef cl_http_log_enable( "cl_http_log_enable", true );
 	if ( cl_http_log_enable.IsValid() && cl_http_log_enable.GetBool() && !engine->IsDedicatedServer() )
 	{
 		GetServerLogHTTPDispatcher()->PreClientUpdate();
 	}
+#endif
 }
 
 void CServerGameDLL::OnQueryCvarValueFinished( QueryCvarCookie_t iCookie, edict_t *pPlayerEntity, EQueryCvarValueStatus eStatus, const char *pCvarName, const char *pCvarValue )

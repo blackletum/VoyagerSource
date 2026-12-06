@@ -66,8 +66,8 @@
 
 #include "cdll_client_int.h"
 
-#include "cstrike15_gcmessages.pb.h"
-#include "cstrike15_gcconstants.h"
+//#include "cstrike15_gcmessages.pb.h"
+//#include "cstrike15_gcconstants.h"
 #include "engine/inetsupport.h"
 
 
@@ -1464,7 +1464,7 @@ void CUIGameData::OnEvent( KeyValues *pEvent )
 	}
 #endif
 }
-
+#ifdef CSTRIKE15
 class ClientJob_EMsgGCCStrike15_v2_ClientRequestJoinFriendData : public GCSDK::CGCClientJob
 {
 public:
@@ -1546,7 +1546,7 @@ public:
 };
 GC_REG_CLIENT_JOB( ClientJob_EMsgGCCStrike15_v2_ClientRequestJoinServerData, k_EMsgGCCStrike15_v2_ClientRequestJoinServerData );
 
-
+#endif
 
 #if !defined( NO_STEAM )
 

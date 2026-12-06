@@ -10,6 +10,10 @@
 
 $Group "source_engine_all"
 {
+	"ifm"
+	"sfmobjects"
+	"shaderapidx9"
+	//"shaderapidx10"
 	"hk_base"
 	"hk_math"
 	"havana_constraints"

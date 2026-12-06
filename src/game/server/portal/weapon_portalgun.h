@@ -113,8 +113,8 @@ public:
 
 	void PortalPlaced( void );
 
-	bool TraceFirePortal( const Vector &vTraceStart, const Vector &vDirection, bool bPortal2, PortalPlacedBy_t ePlacedBy, TracePortalPlacementInfo_t &info );
-	PortalPlacementResult_t FirePortal( bool bPortal2, Vector *pVector = 0 );
+	bool TraceFirePortal( const Vector &vTraceStart, const Vector &vDirection, bool bPortal2, PortalPlacedBy_t ePlacedBy, TracePortalPlacementInfo_t &info, bool bTest );
+	PortalPlacementResult_t FirePortal( bool bPortal2, Vector *pVector = 0, bool bTest = false );
 
 	void SetLinkageGroupID( unsigned char iNewID );
 	inline unsigned char GetLinkageGroupID( void ) const { return m_iPortalLinkageGroupID; }
@@ -167,6 +167,9 @@ protected:
 	//for predictive purposes. We need the client to know exactly what portal to move at all times, even if the player has never fired yet.
 	CNetworkHandle( CProp_Portal, m_hPrimaryPortal );
 	CNetworkHandle( CProp_Portal, m_hSecondaryPortal );
+
+	CNetworkVar(float, m_bCanPlacePortal1OnThisSurface);
+	CNetworkVar(float, m_bCanPlacePortal2OnThisSurface);
 
 public:
 

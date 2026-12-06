@@ -14,6 +14,7 @@
 
 void RegisterUserMessages( void )
 {
+#if 0
 	usermessages->Register( "Geiger", 1 );
 	usermessages->Register( "Train", 1 );
 	usermessages->Register( "HudText", -1 );
@@ -50,5 +51,6 @@ void RegisterUserMessages( void )
 	usermessages->Register( "Splatter", 1 );
 	usermessages->Register( "AcidSplash", 8 );
 	usermessages->Register( "SplatterClear", -1 );
+#endif
 #endif
 }

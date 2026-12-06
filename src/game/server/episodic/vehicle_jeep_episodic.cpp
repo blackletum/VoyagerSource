@@ -22,6 +22,7 @@
 #include "hl2_vehicle_radar.h"
 #include "props.h"
 #include "ai_dynamiclink.h"
+#include "usermessages.h"
 
 extern ConVar phys_upimpactforcescale;
 
@@ -956,9 +957,10 @@ void CPropJeepEpisodic::UpdateRadar( bool forceUpdate )
 
 	CBasePlayer *pPlayer = AI_GetSinglePlayer();
 	CSingleUserRecipientFilter filter(pPlayer);
-	UserMessageBegin( filter, "UpdateJalopyRadar" );
-	WRITE_BYTE( 0 ); // end marker
-	MessageEnd();	// send message
+
+	CUsrMsg_UpdateJalopyRadar msg;
+	msg.set_dummy(0);
+	SendUserMessage(filter, UM_UpdateJalopyRadar, msg);
 }
 
 ConVar jalopy_cargo_anim_time( "jalopy_cargo_anim_time", "1.0" );
@@ -1656,7 +1658,7 @@ void CPropJeepEpisodic::InputOutsideTransition( inputdata_t &inputdata )
 	// See if we're finished
 	if ( bSucceeded )
 	{
-		Teleport( &vecTeleportPos, &vecTeleportAngles, NULL );
+		Teleport( &vecTeleportPos, &vecTeleportAngles, NULL,true );
 		return;
 	}
 

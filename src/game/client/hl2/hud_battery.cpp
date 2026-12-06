@@ -19,6 +19,7 @@
 
 #include "vgui_controls/AnimationController.h"
 #include "vgui/ILocalize.h"
+#include "usermessages.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -38,12 +39,14 @@ public:
 	void Reset( void );
 	void VidInit( void );
 	void OnThink( void );
-	void MsgFunc_Battery(bf_read &msg );
+	bool MsgFunc_Battery(const CUsrMsg_Battery& msg);
 	bool ShouldDraw();
 	
 private:
 	int		m_iBat;	
 	int		m_iNewBat;
+
+	CUserMessageBinder m_UMCMsgBattery;
 };
 
 DECLARE_HUDELEMENT( CHudBattery );
@@ -141,7 +144,8 @@ void CHudBattery::OnThink( void )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CHudBattery::MsgFunc_Battery( bf_read &msg )
+bool CHudBattery::MsgFunc_Battery( const CUsrMsg_Battery &msg )
 {
-	m_iNewBat = msg.ReadShort();
+	m_iNewBat = msg.newbat();
+	return true;
 }

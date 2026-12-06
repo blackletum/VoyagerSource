@@ -164,7 +164,7 @@ void CWeaponPortalgun::Precache()
 
 bool CWeaponPortalgun::ShouldDrawCrosshair( void )
 {
-	return true;//( m_fCanPlacePortal1OnThisSurface > 0.5f || m_fCanPlacePortal2OnThisSurface > 0.5f );
+	return true;//( m_bCanPlacePortal1OnThisSurface > 0.5f || m_bCanPlacePortal2OnThisSurface > 0.5f );
 }
 
 //-----------------------------------------------------------------------------
@@ -943,7 +943,7 @@ extern CCallStackStatsGatherer_Standardized_t g_PlacementStats;
 
 #endif
 
-PortalPlacementResult_t CWeaponPortalgun::FirePortal( bool bPortal2, Vector *pVector /*= 0*/ )
+PortalPlacementResult_t CWeaponPortalgun::FirePortal( bool bPortal2, Vector *pVector /*= 0*/, bool bTest )
 {
 #if defined( STACK_ANALYZE_FIREPORTAL )
 	CCallStackStorage hereStack( s_PortalFiredStats.StackFunction );
@@ -973,6 +973,7 @@ PortalPlacementResult_t CWeaponPortalgun::FirePortal( bool bPortal2, Vector *pVe
 
 	if( pPlayer )
 	{
+		if(!bTest)
 		pPlayer->DoAnimationEvent( PLAYERANIMEVENT_ATTACK_PRIMARY, 0 );
 
 		Vector forward, right, up;
@@ -1054,20 +1055,23 @@ PortalPlacementResult_t CWeaponPortalgun::FirePortal( bool bPortal2, Vector *pVe
 		vTracerOrigin = vecShootOrigin;
 		AngleVectors( angShootDir, &vDirection, NULL, NULL );
 	}
-
+	if (!bTest)
 	SendWeaponAnim( ACT_VM_PRIMARYATTACK );
 
 	if ( pVector )
 	{
 		vDirection = *pVector;
 	}
-
-	CProp_Portal *pPortal = bPortal2 ? m_hSecondaryPortal.Get() : m_hPrimaryPortal.Get(); //CProp_Portal::FindPortal( m_iPortalLinkageGroupID, bPortal2, true );
-	Assert( pPortal );
-	if ( pPortal )
+	CProp_Portal* pPortal;
+	if (!bTest)
 	{
-		pPortal->SetFiredByPlayer( pPlayer );
-		pPortal->m_nPlacementAttemptParity = (pPortal->m_nPlacementAttemptParity + 1) & EF_PARITY_MASK; //no matter what, prod the network state so we can detect prediction errors
+		pPortal = bPortal2 ? m_hSecondaryPortal.Get() : m_hPrimaryPortal.Get(); //CProp_Portal::FindPortal( m_iPortalLinkageGroupID, bPortal2, true );
+		Assert(pPortal);
+		if (pPortal)
+		{
+			pPortal->SetFiredByPlayer(pPlayer);
+			pPortal->m_nPlacementAttemptParity = (pPortal->m_nPlacementAttemptParity + 1) & EF_PARITY_MASK; //no matter what, prod the network state so we can detect prediction errors
+		}
 	}
 
 	Vector vTraceStart = vEye + (vDirection * m_fMinRange1);
@@ -1076,7 +1080,7 @@ PortalPlacementResult_t CWeaponPortalgun::FirePortal( bool bPortal2, Vector *pVe
 
 	// Attempt the portal fire
 	TracePortalPlacementInfo_t placementInfo;
-	bool bTraceSucceeded = TraceFirePortal( vTraceStart, vDirection, bPortal2, ePlacedBy, placementInfo );
+	bool bTraceSucceeded = TraceFirePortal( vTraceStart, vDirection, bPortal2, ePlacedBy, placementInfo,bTest );
 
 	// Stomp the results if we want to always succeed
 	if ( sv_portal_placement_never_fail.GetBool() )
@@ -1084,123 +1088,125 @@ PortalPlacementResult_t CWeaponPortalgun::FirePortal( bool bPortal2, Vector *pVe
 		placementInfo.ePlacementResult = PORTAL_PLACEMENT_SUCCESS;
 		bTraceSucceeded = true;
 	}
-
-	if( pPortal == NULL )
+	if (!bTest)
 	{
-		return PORTAL_PLACEMENT_INVALID_VOLUME;
-	}
+		if (pPortal == NULL)
+		{
+			return PORTAL_PLACEMENT_INVALID_VOLUME;
+		}
 
 
-	// If it was a failure, put the effect at exactly where the player shot instead of where the portal bumped to
-	if ( bTraceSucceeded == false )
-	{
-		placementInfo.vecFinalPosition = placementInfo.tr.endpos;
-	}
+		// If it was a failure, put the effect at exactly where the player shot instead of where the portal bumped to
+		if (bTraceSucceeded == false)
+		{
+			placementInfo.vecFinalPosition = placementInfo.tr.endpos;
+		}
 
 #if 1
-	placementInfo.vecFinalPosition.x = floor( placementInfo.vecFinalPosition.x * 512.0f ) / 512.0f;
-	placementInfo.vecFinalPosition.y = floor( placementInfo.vecFinalPosition.y * 512.0f ) / 512.0f;
-	placementInfo.vecFinalPosition.z = floor( placementInfo.vecFinalPosition.z * 512.0f ) / 512.0f;
+		placementInfo.vecFinalPosition.x = floor(placementInfo.vecFinalPosition.x * 512.0f) / 512.0f;
+		placementInfo.vecFinalPosition.y = floor(placementInfo.vecFinalPosition.y * 512.0f) / 512.0f;
+		placementInfo.vecFinalPosition.z = floor(placementInfo.vecFinalPosition.z * 512.0f) / 512.0f;
 #endif
 
-	// Otherwise, place the portal
-	pPortal->PlacePortal( placementInfo.vecFinalPosition, placementInfo.angFinalAngles, placementInfo.ePlacementResult );
+		// Otherwise, place the portal
+		pPortal->PlacePortal(placementInfo.vecFinalPosition, placementInfo.angFinalAngles, placementInfo.ePlacementResult);
 
-//#if defined( CLIENT_DLL )
-//	Warning( "CWeaponPortalgun::FirePortal(client) %f     %.2f %.2f %.2f\n", gpGlobals->curtime, XYZ( placementInfo.vecFinalPosition ) );
-//#else
-//	Warning( "CWeaponPortalgun::FirePortal(SERVER) %f     %.2f %.2f %.2f\n", gpGlobals->curtime, XYZ( placementInfo.vecFinalPosition ) );
-//#endif
+		//#if defined( CLIENT_DLL )
+		//	Warning( "CWeaponPortalgun::FirePortal(client) %f     %.2f %.2f %.2f\n", gpGlobals->curtime, XYZ( placementInfo.vecFinalPosition ) );
+		//#else
+		//	Warning( "CWeaponPortalgun::FirePortal(SERVER) %f     %.2f %.2f %.2f\n", gpGlobals->curtime, XYZ( placementInfo.vecFinalPosition ) );
+		//#endif
 
-	QAngle qFireAngles;
-	VectorAngles( vDirection, qFireAngles );
-	DoEffectBlast( pOwner, pPortal->m_bIsPortal2, ePlacedBy, vTracerOrigin, placementInfo.vecFinalPosition, qFireAngles, 0.0f );
-	//NDebugOverlay::Cross( vTracerOrigin, 5, 255, 255, 255, true, 100 );
-	
+		QAngle qFireAngles;
+		VectorAngles(vDirection, qFireAngles);
+		DoEffectBlast(pOwner, pPortal->m_bIsPortal2, ePlacedBy, vTracerOrigin, placementInfo.vecFinalPosition, qFireAngles, 0.0f);
+		//NDebugOverlay::Cross( vTracerOrigin, 5, 255, 255, 255, true, 100 );
 
-	pPortal->m_vDelayedPosition = placementInfo.vecFinalPosition;
+
+		pPortal->m_vDelayedPosition = placementInfo.vecFinalPosition;
 #if defined( GAME_DLL )
-	pPortal->m_hPlacedBy = this;
+		pPortal->m_hPlacedBy = this;
 
-	int nTeam = 0;
+		int nTeam = 0;
 
-	if( pPlayer )
-	{
-		nTeam = pPlayer->GetTeamNumber();
-	}
+		if (pPlayer)
+		{
+			nTeam = pPlayer->GetTeamNumber();
+		}
 
-	if ( nTeam == TEAM_BLUE )
-	{
-		pPortal->m_nPortalColor = ( !pPortal->m_bIsPortal2 ? PORTAL_COLOR_FLAG_BLUE : PORTAL_COLOR_FLAG_PURPLE );
-	}
-	else if ( nTeam == TEAM_RED )
-	{
-		pPortal->m_nPortalColor = ( !pPortal->m_bIsPortal2 ? PORTAL_COLOR_FLAG_ORANGE : PORTAL_COLOR_FLAG_RED );
-	}
-	else
-	{
-		pPortal->m_nPortalColor = ( !pPortal->m_bIsPortal2 ? PORTAL_COLOR_FLAG_BLUE : PORTAL_COLOR_FLAG_ORANGE );
-	}
+		if (nTeam == TEAM_BLUE)
+		{
+			pPortal->m_nPortalColor = (!pPortal->m_bIsPortal2 ? PORTAL_COLOR_FLAG_BLUE : PORTAL_COLOR_FLAG_PURPLE);
+		}
+		else if (nTeam == TEAM_RED)
+		{
+			pPortal->m_nPortalColor = (!pPortal->m_bIsPortal2 ? PORTAL_COLOR_FLAG_ORANGE : PORTAL_COLOR_FLAG_RED);
+		}
+		else
+		{
+			pPortal->m_nPortalColor = (!pPortal->m_bIsPortal2 ? PORTAL_COLOR_FLAG_BLUE : PORTAL_COLOR_FLAG_ORANGE);
+		}
 #endif
 
-	//EASY_DIFFPRINT( this, "Shooting portal to position %f %f %f\n", XYZ( placementInfo.vecFinalPosition ) );
+		//EASY_DIFFPRINT( this, "Shooting portal to position %f %f %f\n", XYZ( placementInfo.vecFinalPosition ) );
 
 #if defined( GAME_DLL )
 	// FIXME: Without the delay, this code doesn't make much sense now -- jdw
 	//pPortal->SetContextThink( &CProp_Portal::DelayedPlacementThink, gpGlobals->curtime, CProp_Portal::s_szDelayedPlacementThinkContext );
-	pPortal->DelayedPlacementThink();
+		pPortal->DelayedPlacementThink();
 #else
-	pPortal->DelayedPlacementThink();
+		pPortal->DelayedPlacementThink();
 #endif
 
 #if defined( PORTAL2 ) && defined( GAME_DLL )
-	if ( portal2_square_portals.GetBool() )
-	{
-		float flWidth = portal2_portal_width.GetFloat();
-		pPortal->Resize( flWidth, flWidth );
-	}
+		if (portal2_square_portals.GetBool())
+		{
+			float flWidth = portal2_portal_width.GetFloat();
+			pPortal->Resize(flWidth, flWidth);
+		}
 #endif // PORTAL2
 
 #if defined( GAME_DLL )
-	if ( PortalPlacementSucceeded( placementInfo.ePlacementResult ) )
-	{
-		// OldPosition remains old until we've done all effects and movement
-		// but don't update it unless it was a successful portal placement
-		pPortal->m_vOldPosition = placementInfo.vecFinalPosition;
-		pPortal->m_qOldAngles = placementInfo.angFinalAngles;
-
-		if ( pPlayer && pPortal->IsActivedAndLinked() )
+		if (PortalPlacementSucceeded(placementInfo.ePlacementResult))
 		{
-			CPortal_Player *pOtherPlayer = ToPortalPlayer( UTIL_OtherPlayer( pPlayer ) );
-			if ( pOtherPlayer && pOtherPlayer->IsTaunting() && pOtherPlayer->GetGroundEntity() != NULL )
-			{
-				Vector vPortalForward;
-				pPortal->GetVectors( &vPortalForward, NULL, NULL );
-				// check if portal is somewhat on the ground where the other player can stand
-				if ( vPortalForward.z > 0.7f )
-				{
-					// check if the other player is falling through portal
-					Ray_t ray;
-					ray.Init( pOtherPlayer->GetAbsOrigin(), pOtherPlayer->GetAbsOrigin() + Vector( 0.0f, 0.0f, -5.0f ), pOtherPlayer->GetPlayerMins(), pOtherPlayer->GetPlayerMaxs() );
+			// OldPosition remains old until we've done all effects and movement
+			// but don't update it unless it was a successful portal placement
+			pPortal->m_vOldPosition = placementInfo.vecFinalPosition;
+			pPortal->m_qOldAngles = placementInfo.angFinalAngles;
 
-					trace_t tr;
-					if ( pPortal == UTIL_Portal_TraceRay( ray, MASK_PLAYERSOLID_BRUSHONLY, pOtherPlayer, COLLISION_GROUP_NONE, &tr ) )
+			if (pPlayer && pPortal->IsActivedAndLinked())
+			{
+				CPortal_Player* pOtherPlayer = ToPortalPlayer(UTIL_OtherPlayer(pPlayer));
+				if (pOtherPlayer && pOtherPlayer->IsTaunting() && pOtherPlayer->GetGroundEntity() != NULL)
+				{
+					Vector vPortalForward;
+					pPortal->GetVectors(&vPortalForward, NULL, NULL);
+					// check if portal is somewhat on the ground where the other player can stand
+					if (vPortalForward.z > 0.7f)
 					{
-						UTIL_RecordAchievementEvent( "ACH.PORTAL_TAUNT", pPlayer );
+						// check if the other player is falling through portal
+						Ray_t ray;
+						ray.Init(pOtherPlayer->GetAbsOrigin(), pOtherPlayer->GetAbsOrigin() + Vector(0.0f, 0.0f, -5.0f), pOtherPlayer->GetPlayerMins(), pOtherPlayer->GetPlayerMaxs());
+
+						trace_t tr;
+						if (pPortal == UTIL_Portal_TraceRay(ray, MASK_PLAYERSOLID_BRUSHONLY, pOtherPlayer, COLLISION_GROUP_NONE, &tr))
+						{
+							UTIL_RecordAchievementEvent("ACH.PORTAL_TAUNT", pPlayer);
+						}
 					}
 				}
 			}
+
+			PortalPlaced();
 		}
 
-		PortalPlaced();
-	}
-
-	// Bind the helper to the portal so it can toggle its state based on the portal's state
-	if ( placementInfo.pPlacementHelper != NULL  )
-	{
-		placementInfo.pPlacementHelper->BindToPortal( pPortal );
-	}
+		// Bind the helper to the portal so it can toggle its state based on the portal's state
+		if (placementInfo.pPlacementHelper != NULL)
+		{
+			placementInfo.pPlacementHelper->BindToPortal(pPortal);
+		}
 #endif
+	}
 
 	return placementInfo.ePlacementResult;
 }
@@ -1210,7 +1216,7 @@ PortalPlacementResult_t CWeaponPortalgun::FirePortal( bool bPortal2, Vector *pVe
 //-----------------------------------------------------------------------------
 // Purpose: Try to fire a portal and make it fit at a position
 //-----------------------------------------------------------------------------
-bool CWeaponPortalgun::TraceFirePortal( const Vector &vTraceStart, const Vector &vDirection, bool bPortal2, PortalPlacedBy_t ePlacedBy, TracePortalPlacementInfo_t &placementInfo )
+bool CWeaponPortalgun::TraceFirePortal( const Vector &vTraceStart, const Vector &vDirection, bool bPortal2, PortalPlacedBy_t ePlacedBy, TracePortalPlacementInfo_t &placementInfo, bool bTest )
 {
 	// Setup a trace filter that ignore / hits everything we care about
 #if defined( GAME_DLL )

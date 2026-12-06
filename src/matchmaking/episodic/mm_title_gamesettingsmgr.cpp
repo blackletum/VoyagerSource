@@ -67,6 +67,176 @@ public:
 	// Returns the update/delete package to be applied to session settings
 	// and pushed to dependent two sesssion of the two teams.
 	virtual KeyValues * PrepareTeamLinkForGame( KeyValues *pSettingsLocal, KeyValues *pSettingsRemote );
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// Sets the bspname key given a mapgroup
+	virtual void SetBspnameFromMapgroup(KeyValues* pSettings)
+	{
+		/*const char* pMapGroupName = pSettings->GetString("game/mapgroupname", NULL);
+		const char* pMapName = pSettings->GetString("game/map", NULL);
+		if (!pMapName && pMapGroupName)
+		{
+			pMapName = g_pGameTypes->GetRandomMap(pMapGroupName);
+			if (pMapName && pMapName[0])
+			{
+				pSettings->SetString("game/map", pMapName);
+			}
+		}*/
+	}
+
+	virtual KeyValues* ExtendTeamLobbyToGame(KeyValues* pSettings)
+	{
+		KeyValues* pUpdate = KeyValues::FromString(
+			"update",
+			" update { "
+			" system { "
+			" network LIVE "
+			" netFlag #empty#"
+			" } "
+			" options { "
+			" bypasslobby 1"
+			" } "
+			" game {"
+			" } "
+			" members {"
+			" } "
+			" } "
+		);
+
+		// Add in bsp name from map group name
+		const char* pMapGroupName = pSettings->GetString("game/mapgroupname", NULL);
+		Assert(pMapGroupName);
+		const char* pMapName = pSettings->GetString("game/map", NULL);
+		Assert(pMapName);
+		if (!pMapName)
+		{
+			//pMapName = g_pGameTypes->GetRandomMap(pMapGroupName);
+			//pUpdate->SetString("udpate/game/map", pMapName);
+		}
+
+		DevMsg("CMatchTitleGameSettingsMgr::ExtendTeamLobbyToGame\n");
+		KeyValuesDumpAsDevMsg(pUpdate);
+
+		return pUpdate;
+	}
+
+	// Retrieves the indexed formula from the match system settings file. (MatchSystem.360.res)
+	virtual char const* GetFormulaAverage(int index)
+	{
+		// Ensure the matchmaking settings are loaded.
+		//LoadMatchSettings();
+
+		//if (!m_FormulaAverage.Count())
+		return "newValue";
+
+		//int indexClamped = clamp(index, 0, m_FormulaAverage.Count() - 1);
+		//return m_FormulaAverage[indexClamped].String();
+	}
+
+	// Called by the client to notify matchmaking that it should update matchmaking properties based
+	// on player distribution among the teams.
+	virtual void UpdateTeamProperties(KeyValues* pCurrentSettings, KeyValues* pTeamProperties)
+	{
+
+	}
+
+	// Defines dedicated server search key
+	virtual KeyValues* DefineDedicatedSearchKeys(KeyValues* pSettings, bool bNeedOfficialServer, int nSearchPass)
+	{
+		static ConVarRef sv_search_key("sv_search_key");
+
+		KeyValues* pKeys = new KeyValues("SearchKeys");
+
+		CFmtStr fmtExtraGameData;
+
+		if (bNeedOfficialServer)
+		{
+			pKeys->SetString("gametype", "valve_ds,empty");
+		}
+		else
+		{
+			pKeys->SetString("gametype", "empty");
+
+			if (char const* szMapGroup = pSettings->GetString("game/mapgroupname", NULL))
+			{
+				if (char const* szWorkshop = Q_stristr(szMapGroup, "@workshop"))
+				{
+					if (szWorkshop != szMapGroup)
+					{	// When searching for a workshop map only consider servers that are empty and advertise support for it
+						// and are running the same game type and mode as requested
+						// First search will be for explicitly supported map in rotation, but second search will be for
+						// servers that are willing to host public players
+						if (0 == (nSearchPass % 2))
+						{	// First search pass: request map ID tag
+							fmtExtraGameData.AppendFormat("%.*s,", szWorkshop - szMapGroup, szMapGroup);
+						}
+						else
+						{	// Second search pass: request any map support
+							fmtExtraGameData.AppendFormat("wks:1,");
+						}
+
+						// if ( !pSettings->GetBool( "options/anytypemode" ) ) -- maybe allow reserving community servers regardless of game modes?
+						{
+							int nGameType = 0, nGameMode = 0;
+							//g_pGameTypes->GetGameModeAndTypeIntsFromStrings(pSettings->GetString("game/type"), pSettings->GetString("game/mode"),
+							//	nGameType, nGameMode);
+							fmtExtraGameData.AppendFormat("gt:%u,gm:%u,", nGameType, nGameMode);
+						}
+					}
+				}
+			}
+		}
+
+		pKeys->SetString("gamedata", CFmtStr("%s%skey:%s%d",
+			fmtExtraGameData.Access(),
+			bNeedOfficialServer ? "v" : "c",
+			sv_search_key.GetString(),
+			g_pMatchExtensions->GetINetSupport()->GetEngineBuildNumber()));
+
+		return pKeys;
+	}
+
+	// Adds data for datacenter reporting
+	virtual void ExtendDatacenterReport(KeyValues* pReportMsg, char const* szReason)
+	{
+
+	}
+
+
+	// Initializes full game settings from potentially abbreviated game settings
+	void CMatchTitleGameSettingsMgr::InitializeGameSettings(KeyValues* pSettings, char const* szReason)
+	{
+	}
+
+	virtual KeyValues* PrepareClientLobbyForMigration(KeyValues* pSettingsLocal, KeyValues* pMigrationInfo)
+	{
+		return new KeyValues("disconnecthdrl", "error", "n/a");
+	}
+
+	virtual KeyValues* PrepareClientLobbyForGameDisconnect(KeyValues* pSettingsLocal, KeyValues* pDisconnectInfo)
+	{
+		return new KeyValues("disconnecthdrl", "disconnecthdlr", "destroy");
+	}
+	bool CMatchTitleGameSettingsMgr::AllowClientProfileUpdate(KeyValues* kvUpdate)
+	{
+		return true;
+	}
+
+
+
+
+
 };
 
 CMatchTitleGameSettingsMgr g_MatchTitleGameSettingsMgr;

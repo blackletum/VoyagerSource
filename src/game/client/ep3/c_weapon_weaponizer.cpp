@@ -67,13 +67,13 @@ private:
 	bool m_bResetAmmo;
 };
 
-STUB_WEAPON_CLASS_IMPLEMENT( weapon_weaponizer, C_WeaponWeaponizer );
-
 IMPLEMENT_CLIENTCLASS_DT( C_WeaponWeaponizer, DT_WeaponWeaponizer, CWeaponWeaponizer )
 	RecvPropBool( RECVINFO( m_bFiringSecondary ) ),
 	RecvPropBool( RECVINFO( m_bFiringPrimary ) ),
 	RecvPropInt( RECVINFO( m_iModifierType ) ),
 END_RECV_TABLE()
+
+STUB_WEAPON_CLASS_IMPLEMENT(weapon_weaponizer, C_WeaponWeaponizer);
 
 //-----------------------------------------------------------------------------
 // Constructor

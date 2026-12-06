@@ -407,49 +407,49 @@ void CHUDVSScorePanel::RoundEnd( VSGameWinner winner )
 	m_pWinnerLabel->SetVisible( true );
 }
 
+static bool __MsgFunc_MPVSGameStart( const CUsrMsg_MPVSGameStart &msg )
+{
+	CHUDVSScorePanel *pVSScorePanel = GET_HUDELEMENT( CHUDVSScorePanel );
+	if( !pVSScorePanel )
+	{
+		return true;
+	}
 
-// FIXME: Bring this back for DLC2
+	//Tell the score panel who won
+	bool bDoCountdown = msg.showcountdown() ? true : false;
+	pVSScorePanel->StartGame( bDoCountdown );
+	return true;
+}
+USER_MESSAGE_REGISTER( MPVSGameStart );
+
+
 //-----------------------------------------------------------------------------
-//static void __MsgFunc_MPVSGameStart( bf_read &msg )
-//{
-//	CHUDVSScorePanel *pVSScorePanel = GET_HUDELEMENT( CHUDVSScorePanel );
-//	if( !pVSScorePanel )
-//	{
-//		return;
-//	}
-//
-//	//Tell the score panel who won
-//	bool bDoCountdown = msg.ReadByte() ? true : false;
-//	pVSScorePanel->StartGame( bDoCountdown );
-//}
-//USER_MESSAGE_REGISTER( MPVSGameStart );
-//
-//
-////-----------------------------------------------------------------------------
-//static void __MsgFunc_MPVSGameOver( bf_read &msg )
-//{
-//	CHUDVSScorePanel *pVSScorePanel = GET_HUDELEMENT( CHUDVSScorePanel );
-//	if( !pVSScorePanel )
-//	{
-//		return;
-//	}
-//	
-//	//Tell the score panel who won
-//	VSGameWinner winner = (VSGameWinner)msg.ReadByte();
-//	pVSScorePanel->SetGameWinner( winner );
-//}
-//USER_MESSAGE_REGISTER( MPVSGameOver );
-//
-////-----------------------------------------------------------------------------
-//static void __MsgFunc_MPVSRoundEnd( bf_read &msg )
-//{
-//	CHUDVSScorePanel *pVSScorePanel = GET_HUDELEMENT( CHUDVSScorePanel );
-//	if( !pVSScorePanel )
-//	{
-//		return;
-//	}
-//	
-//	VSGameWinner winner = (VSGameWinner)msg.ReadByte();
-//	pVSScorePanel->RoundEnd( winner );
-//}
-//USER_MESSAGE_REGISTER( MPVSRoundEnd );
+static bool __MsgFunc_MPVSGameOver( const CUsrMsg_MPVSGameOver &msg )
+{
+	CHUDVSScorePanel *pVSScorePanel = GET_HUDELEMENT( CHUDVSScorePanel );
+	if( !pVSScorePanel )
+	{
+		return true;
+	}
+	
+	//Tell the score panel who won
+	VSGameWinner winner = (VSGameWinner)msg.winner();
+	pVSScorePanel->SetGameWinner( winner );
+	return true;
+}
+USER_MESSAGE_REGISTER( MPVSGameOver );
+
+//-----------------------------------------------------------------------------
+static bool __MsgFunc_MPVSRoundEnd( const CUsrMsg_MPVSRoundEnd &msg )
+{
+	CHUDVSScorePanel *pVSScorePanel = GET_HUDELEMENT( CHUDVSScorePanel );
+	if( !pVSScorePanel )
+	{
+		return true;
+	}
+	
+	VSGameWinner winner = (VSGameWinner)msg.winner();
+	pVSScorePanel->RoundEnd( winner );
+	return true;
+}
+USER_MESSAGE_REGISTER( MPVSRoundEnd );

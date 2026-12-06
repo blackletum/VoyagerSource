@@ -3892,7 +3892,7 @@ bool C_BasePlayer::GetSteamID( int nEntIndex, CSteamID *pOutSteamID )
 			pOutSteamID->SetAccountInstance( 1 );
 			return true;
 		}
-
+#ifndef NO_STEAM
 		if ( pi.friendsID && steamapicontext && steamapicontext->SteamUtils() )
 		{
 #if 1	// new
@@ -3908,6 +3908,7 @@ bool C_BasePlayer::GetSteamID( int nEntIndex, CSteamID *pOutSteamID )
 
 			return true;
 		}
+#endif
 	}
 
 	return false;

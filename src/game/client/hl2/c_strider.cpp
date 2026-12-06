@@ -919,7 +919,7 @@ void MuzzleFlash_Strider( ClientEntityHandle_t hEntity, int attachmentIndex )
 	pParticle->m_flRollDelta	= 0.0f;
 
 	Vector		origin;
-	MatrixGetColumn( matAttachment, 3, &origin );
+	MatrixGetColumn( VMatrix(matAttachment), 3, &origin );
 
 	int entityIndex = ClientEntityList().HandleToEntIndex( hEntity );
 	if ( entityIndex >= 0 )

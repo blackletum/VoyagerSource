@@ -28,7 +28,7 @@ $Configuration
 {
 	$Compiler
 	{
-		$AdditionalIncludeDirectories	".\hl2;.\hl2\elements;$SRCDIR\game\shared\hl2;$SRCDIR\game\shared\episodic;..\..\public;;$SRCDIR\game\shared\multiplayer;$SRCDIR\game\shared\portal;;.\portal;.\portal2;$BASE;$SRCDIR\public\meshutils;$SRCDIR\game\client\portal2\gameui;$SRCDIR\game\shared\portal2"
+		$AdditionalIncludeDirectories	".\portal2;$BASE;$SRCDIR\public\meshutils;$SRCDIR\game\client\portal2\gameui;$SRCDIR\game\shared\portal2;.\hl2;.\hl2\elements;$SRCDIR\game\shared\hl2;$SRCDIR\game\shared\episodic;..\..\public;;$SRCDIR\game\shared\multiplayer;$SRCDIR\game\shared\portal;;.\portal;"
 		$PreprocessorDefinitions		"$BASE;PORTAL2;PORTAL;GAMEUI_EMBEDDED;GAMEUI_EXPORTS;VERSION_SAFE_STEAM_API_INTERFACES"
 		$PreprocessorDefinitions		"$BASE;USE_CEG"								[ $WIN32 && !$NO_CEG ]		
 		$ForceIncludes					"tier0\platform.h"							[ $WIN32 ||  $POSIX  ]
@@ -41,7 +41,6 @@ $Configuration
 
 	$Linker
 	{
-		$AdditionalDependencies				"$BASE Ws2_32.lib odbc32.lib odbccp32.lib Shlwapi.lib Imm32.lib" [$WINDOWS]
 		$AdditionalDependencies			"$BASE libspurs_stub.a libspurs_jq_stub.a libsysutil_stub.a libsysutil_game_stub.a libnetctl_stub.a"						[$PS3]
 		$AdditionalDependencies			"$BASE $LIBCOMMON\ceglib.lib"				[ $WIN32 && !$NO_CEG ]
 		//$FunctionOrder				"$(IntDir)\functionorder.txt" 				[ $WIN32 && !$NO_CEG ]
@@ -812,18 +811,6 @@ $Project "Client (Portal 2)"
 				}
 			}
 		}
-	}
-
-	$Folder "Link Libraries" [$WINDOWS]
-	{
-		$File		"$SRCDIR\lib\common\libpng$PLATSUBDIR\libpng.lib" [!$AT_LEAST_VS2015]
-		$File		"$SRCDIR\lib\common\libpng$PLATSUBDIR\2015\libpng.lib" [$AT_LEAST_VS2015]
-	}
-
-	$Folder	"Link Libraries"
-	{
-		$Lib	"$LIBCOMMON\jpeglib"
-		$LibExternal	"$LIBPUBLIC\libz" [!$OSXALL]
 	}
 
 	$Folder	"Additional Link Libraries"

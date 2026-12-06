@@ -3460,7 +3460,17 @@ const char *CBaseFileSystem::GetWritePath( const char *pFilename, const char *pa
 	CSearchPath *pSearchPath = NULL;
 	if ( pathID && pathID[ 0 ] != '\0' )
 	{
-		pSearchPath = FindWritePath( pFilename, pathID );
+#ifndef NO_TF2_MOUNT_FIXES
+		// Check for "game_write" and "mod_write"
+		if (V_stricmp(pathID, "game") == 0)
+			pSearchPath = FindWritePath(pFilename, "game_write");
+		else if (V_stricmp(pathID, "mod") == 0)
+			pSearchPath = FindWritePath(pFilename, "mod_write");
+
+		if (pSearchPath == NULL)
+#endif
+			pSearchPath = FindWritePath(pFilename, pathID);
+
 		if ( pSearchPath )
 		{
 			return pSearchPath->GetPathString();

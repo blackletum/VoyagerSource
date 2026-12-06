@@ -23,7 +23,7 @@ TitleDataFieldsDescription_t const * CMatchTitle::DescribeTitleDataStorage()
 		TD_ENTRY( "TD1.Advanced.Games.Total",	DB_TD1,	DT_U64,		offsetof( TitleData1, mGames[2] ) ),
 		TD_ENTRY( "TD1.Expert.Games.Total",		DB_TD1,	DT_U64,		offsetof( TitleData1, mGames[3] ) ),
 #endif
-		TD_ENTRY( NULL, DB_TD1, DT_U8, 0 )
+		TD_ENTRY( NULL, DB_TD1, DT_uint8, 0 )
 	};
 
 #undef TD_ENTRY
